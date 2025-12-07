@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:telepacs/screens/medical_record/series_screen.dart';
-import 'package:telepacs/screens/medical_record/studi_screen.dart';
+import 'package:telepacs/screens/imaging/imaging_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -32,7 +31,7 @@ class MyApp extends StatelessWidget {
         // tested with just a hot reload.
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
       ),
-      home: StudiScreen(),
+      home: ImagingScreen(),
     );
   }
 }
