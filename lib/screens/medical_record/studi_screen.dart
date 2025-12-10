@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../widgets/custom_app_bar.dart';
 
 class StudiScreen extends StatefulWidget {
   const StudiScreen({super.key});
@@ -277,6 +278,14 @@ class _StudiScreenState extends State<StudiScreen> {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
+      appBar: CustomAppBar(
+        title: 'Detail Studi',
+        showLogout: true,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.pop(context),
+        ),
+      ),
       body: SingleChildScrollView(
         child: Container(
           decoration: BoxDecoration(

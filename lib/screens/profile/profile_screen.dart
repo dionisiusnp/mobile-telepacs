@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../widgets/custom_app_bar.dart';
+import '../../api/user_api.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -10,27 +12,18 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   final _formKey = GlobalKey<FormState>();
-
-  // Controllers for each field
-  final _usernameController = TextEditingController(text: 'john_doe');
+  final _usernameController = TextEditingController(text: 'johndoe');
   final _namaController = TextEditingController(text: 'John Doe');
   final _tanggalLahirController = TextEditingController(text: '15/01/1990');
   final _emailController = TextEditingController(text: 'john.doe@example.com');
   final _phoneController = TextEditingController(text: '+62 812-3456-7890');
-  final _passwordController = TextEditingController(text: '********');
+  final _passwordController = TextEditingController();
 
   // State variables
   bool _isEditMode = false;
   bool _isLoading = false;
   bool _isPasswordVisible = false;
-
-  // Individual field edit states
-  bool _isEditingUsername = false;
-  bool _isEditingNama = false;
-  bool _isEditingTanggalLahir = false;
-  bool _isEditingEmail = false;
-  bool _isEditingPhone = false;
-  bool _isEditingPassword = false;
+  bool _isLoggingOut = false;
 
   @override
   void dispose() {
@@ -46,56 +39,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void _toggleEditMode() {
     setState(() {
       _isEditMode = !_isEditMode;
-      if (!_isEditMode) {
-        // Cancel all individual edits
-        _isEditingUsername = false;
-        _isEditingNama = false;
-        _isEditingTanggalLahir = false;
-        _isEditingEmail = false;
-        _isEditingPhone = false;
-        _isEditingPassword = false;
-      }
     });
-  }
-
-  void _toggleFieldEdit(String field) {
-    setState(() {
-      switch (field) {
-        case 'username':
-          _isEditingUsername = !_isEditingUsername;
-          break;
-        case 'nama':
-          _isEditingNama = !_isEditingNama;
-          break;
-        case 'tanggal_lahir':
-          _isEditingTanggalLahir = !_isEditingTanggalLahir;
-          break;
-        case 'email':
-          _isEditingEmail = !_isEditingEmail;
-          break;
-        case 'phone':
-          _isEditingPhone = !_isEditingPhone;
-          break;
-        case 'password':
-          _isEditingPassword = !_isEditingPassword;
-          break;
-      }
-    });
-  }
-
-  Future<void> _selectDate() async {
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime(1990, 1, 15),
-      firstDate: DateTime(1950),
-      lastDate: DateTime.now(),
-    );
-    if (picked != null) {
-      setState(() {
-        _tanggalLahirController.text =
-            '${picked.day.toString().padLeft(2, '0')}/${picked.month.toString().padLeft(2, '0')}/${picked.year}';
-      });
-    }
   }
 
   String? _validateUsername(String? value) {
@@ -105,18 +49,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (value.length < 3) {
       return 'Username minimal 3 karakter';
     }
-    if (value.length > 20) {
-      return 'Username maksimal 20 karakter';
-    }
     return null;
   }
 
   String? _validateNama(String? value) {
     if (value == null || value.isEmpty) {
       return 'Nama tidak boleh kosong';
-    }
-    if (value.length < 2) {
-      return 'Nama minimal 2 karakter';
     }
     return null;
   }
@@ -126,7 +64,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       return 'Email tidak boleh kosong';
     }
     if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
-      return 'Masukkan email yang valid';
+      return 'Format email tidak valid';
     }
     return null;
   }
@@ -135,11 +73,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (value == null || value.isEmpty) {
       return 'No. handphone tidak boleh kosong';
     }
-    if (!RegExp(
-            r'^[\+]?[(]?[0-9]{1,4}[)]?[-\s\.]?[(]?[0-9]{1,4}[)]?[-\s\.]?[0-9]{1,9}$')
-        .hasMatch(value)) {
-      return 'Masukkan no. handphone yang valid';
-    }
     return null;
   }
 
@@ -147,43 +80,148 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (value == null || value.isEmpty) {
       return 'Password tidak boleh kosong';
     }
-    if (value.length < 8) {
-      return 'Password minimal 8 karakter';
+    if (value.length < 6) {
+      return 'Password minimal 6 karakter';
     }
     return null;
   }
 
   Future<void> _handleSave() async {
-    if (_formKey.currentState!.validate()) {
-      setState(() => _isLoading = true);
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
 
-      try {
-        // TODO: Implement save logic
-        await Future.delayed(const Duration(seconds: 2));
+    setState(() {
+      _isLoading = true;
+    });
 
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Profil berhasil diperbarui!'),
-              backgroundColor: Colors.green,
-            ),
-          );
-          _toggleEditMode();
-        }
-      } catch (e) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Gagal memperbarui profil: $e'),
-              backgroundColor: Colors.red,
-            ),
-          );
-        }
-      } finally {
-        if (mounted) {
-          setState(() => _isLoading = false);
-        }
+    try {
+      // Simulate API call
+      await Future.delayed(const Duration(seconds: 2));
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Profil berhasil diperbarui!'),
+            backgroundColor: Colors.green,
+          ),
+        );
+        setState(() {
+          _isEditMode = false;
+        });
       }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Gagal memperbarui profil: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _handleLogout() async {
+    // Show confirmation dialog
+    final shouldLogout = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Konfirmasi Logout'),
+          content: const Text('Apakah Anda yakin ingin keluar dari akun?'),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(
+                'Batal',
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.error,
+                foregroundColor: Theme.of(context).colorScheme.onError,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              child: const Text('Ya, Keluar'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (shouldLogout != true) return;
+
+    // Set loading state
+    setState(() {
+      _isLoggingOut = true;
+    });
+
+    try {
+      // Call logout API
+      await UserApi.logout();
+
+      if (mounted) {
+        // Show success message
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Logout berhasil!'),
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 2),
+          ),
+        );
+
+        // Navigate to login screen
+        Navigator.pushReplacementNamed(context, '/login');
+      }
+    } catch (e) {
+      if (mounted) {
+        // Show error message
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Logout gagal: $e'),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoggingOut = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _selectDate() async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime(1990, 1, 15),
+      firstDate: DateTime(1900),
+      lastDate: DateTime.now(),
+    );
+
+    if (picked != null) {
+      setState(() {
+        _tanggalLahirController.text =
+            '${picked.day.toString().padLeft(2, '0')}/${picked.month.toString().padLeft(2, '0')}/${picked.year}';
+      });
     }
   }
 
@@ -192,145 +230,72 @@ class _ProfileScreenState extends State<ProfileScreen> {
     required String value,
     required IconData icon,
     required String fieldKey,
-    bool isPassword = false,
     TextEditingController? controller,
     String? Function(String?)? validator,
+    bool isPassword = false,
+    VoidCallback? onTap,
   }) {
-    final isEditing = _getFieldEditingState(fieldKey);
+    final colorScheme = Theme.of(context).colorScheme;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
-                ),
-          ),
-          const SizedBox(height: 8),
-          if (isEditing)
-            TextFormField(
-              controller: controller,
-              obscureText: isPassword && !_isPasswordVisible,
-              validator: validator,
-              keyboardType: fieldKey == 'phone'
-                  ? TextInputType.phone
-                  : fieldKey == 'email'
-                      ? TextInputType.emailAddress
-                      : TextInputType.text,
-              inputFormatters: fieldKey == 'phone'
-                  ? [FilteringTextInputFormatter.digitsOnly]
-                  : null,
-              decoration: InputDecoration(
-                prefixIcon:
-                    Icon(icon, color: Theme.of(context).colorScheme.primary),
-                suffixIcon: isPassword
-                    ? IconButton(
-                        icon: Icon(
-                          _isPasswordVisible
-                              ? Icons.visibility
-                              : Icons.visibility_off,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
-                        onPressed: () {
-                          setState(() {
-                            _isPasswordVisible = !_isPasswordVisible;
-                          });
-                        },
-                      )
-                    : fieldKey == 'tanggal_lahir'
-                        ? IconButton(
-                            icon: Icon(Icons.calendar_today,
-                                color: Theme.of(context).colorScheme.primary),
-                            onPressed: _selectDate,
-                          )
-                        : null,
-                filled: true,
-                fillColor: Theme.of(context).colorScheme.surfaceContainer,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide:
-                      BorderSide(color: Theme.of(context).colorScheme.outline),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .outline
-                          .withOpacity(0.5)),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(
-                      color: Theme.of(context).colorScheme.primary, width: 2),
-                ),
-                errorBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(
-                      color: Theme.of(context).colorScheme.error, width: 2),
-                ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: colorScheme.onSurface,
               ),
-            )
-          else
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                border: Border.all(
-                    color:
-                        Theme.of(context).colorScheme.outline.withOpacity(0.3)),
-                borderRadius: BorderRadius.circular(12),
-                color: Theme.of(context).colorScheme.surface,
-              ),
-              child: Row(
-                children: [
-                  Icon(icon,
-                      color: Theme.of(context).colorScheme.primary, size: 20),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      isPassword ? '••••••••' : value,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface,
-                          ),
+        ),
+        const SizedBox(height: 8),
+        TextFormField(
+          controller: controller,
+          validator: validator,
+          enabled: _isEditMode,
+          obscureText: isPassword && !_isPasswordVisible,
+          onTap: onTap,
+          readOnly: onTap != null,
+          decoration: InputDecoration(
+            prefixIcon: Icon(icon, color: colorScheme.primary),
+            suffixIcon: isPassword
+                ? IconButton(
+                    icon: Icon(
+                      _isPasswordVisible
+                          ? Icons.visibility
+                          : Icons.visibility_off,
+                      color: colorScheme.onSurfaceVariant,
                     ),
-                  ),
-                  if (_isEditMode)
-                    IconButton(
-                      icon: Icon(Icons.edit_outlined,
-                          color: Theme.of(context).colorScheme.primary),
-                      onPressed: () => _toggleFieldEdit(fieldKey),
-                      constraints:
-                          const BoxConstraints(minWidth: 40, minHeight: 40),
-                    ),
-                ],
-              ),
+                    onPressed: () {
+                      setState(() {
+                        _isPasswordVisible = !_isPasswordVisible;
+                      });
+                    },
+                  )
+                : null,
+            hintText: value,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: colorScheme.outline),
             ),
-        ],
-      ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: colorScheme.outline),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: colorScheme.primary),
+            ),
+            filled: true,
+            fillColor: _isEditMode
+                ? colorScheme.surface
+                : colorScheme.surfaceVariant.withOpacity(0.3),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          ),
+        ),
+        const SizedBox(height: 16),
+      ],
     );
-  }
-
-  bool _getFieldEditingState(String fieldKey) {
-    switch (fieldKey) {
-      case 'username':
-        return _isEditingUsername;
-      case 'nama':
-        return _isEditingNama;
-      case 'tanggal_lahir':
-        return _isEditingTanggalLahir;
-      case 'email':
-        return _isEditingEmail;
-      case 'phone':
-        return _isEditingPhone;
-      case 'password':
-        return _isEditingPassword;
-      default:
-        return false;
-    }
   }
 
   @override
@@ -338,6 +303,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
+      appBar: const CustomAppBar(
+        title: 'Profile',
+        showLogout: true,
+      ),
       body: SingleChildScrollView(
         child: Container(
           decoration: BoxDecoration(
@@ -470,6 +439,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               icon: Icons.calendar_today_outlined,
                               fieldKey: 'tanggal_lahir',
                               controller: _tanggalLahirController,
+                              onTap: _selectDate,
                             ),
                             _buildProfileField(
                               label: 'Email',
@@ -494,7 +464,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               fieldKey: 'password',
                               isPassword: true,
                               controller: _passwordController,
-                              validator: _validatePassword,
+                              validator: _isEditMode ? _validatePassword : null,
                             ),
                             const SizedBox(height: 32),
 
@@ -542,15 +512,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 width: double.infinity,
                                 height: 48,
                                 child: OutlinedButton(
-                                  onPressed: () {
-                                    // TODO: Implement logout functionality
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Logout berhasil!'),
-                                        backgroundColor: Colors.green,
-                                      ),
-                                    );
-                                  },
+                                  onPressed:
+                                      _isLoggingOut ? null : _handleLogout,
                                   style: OutlinedButton.styleFrom(
                                     foregroundColor: colorScheme.error,
                                     side: BorderSide(color: colorScheme.error),
@@ -558,16 +521,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                   ),
-                                  child: Text(
-                                    'Keluar',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleMedium
-                                        ?.copyWith(
-                                          color: colorScheme.error,
-                                          fontWeight: FontWeight.w600,
+                                  child: _isLoggingOut
+                                      ? SizedBox(
+                                          height: 20,
+                                          width: 20,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2.5,
+                                            valueColor:
+                                                AlwaysStoppedAnimation<Color>(
+                                              colorScheme.error,
+                                            ),
+                                          ),
+                                        )
+                                      : Text(
+                                          'Keluar',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleMedium
+                                              ?.copyWith(
+                                                color: colorScheme.error,
+                                                fontWeight: FontWeight.w600,
+                                              ),
                                         ),
-                                  ),
                                 ),
                               ),
                             ],

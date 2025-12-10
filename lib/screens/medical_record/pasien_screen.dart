@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../../widgets/custom_app_bar.dart';
+import '../../widgets/logout_button.dart';
 
 class PasienScreen extends StatefulWidget {
   const PasienScreen({super.key});
@@ -31,19 +33,19 @@ class _PasienScreenState extends State<PasienScreen> {
     Patient(
       id: 3,
       name: 'Robert Johnson',
-      createdAt: '18/01/2024 08:45',
+      createdAt: '17/01/2024 11:45',
       deletedAt: 'Active',
     ),
     Patient(
       id: 4,
       name: 'Emily Davis',
-      createdAt: '19/01/2024 11:20',
-      deletedAt: '20/01/2024 16:30',
+      createdAt: '18/01/2024 09:20',
+      deletedAt: '19/01/2024 14:30',
     ),
     Patient(
       id: 5,
       name: 'Michael Wilson',
-      createdAt: '21/01/2024 09:15',
+      createdAt: '19/01/2024 13:10',
       deletedAt: 'Active',
     ),
   ];
@@ -54,7 +56,6 @@ class _PasienScreenState extends State<PasienScreen> {
   void initState() {
     super.initState();
     _filteredPatients = _allPatients;
-    _searchController.addListener(_filterPatients);
   }
 
   @override
@@ -66,29 +67,23 @@ class _PasienScreenState extends State<PasienScreen> {
   void _filterPatients() {
     setState(() {
       _filteredPatients = _allPatients.where((patient) {
-        final matchesSearch = patient.name
+        bool matchesSearch = patient.name
             .toLowerCase()
             .contains(_searchController.text.toLowerCase());
-        final matchesDateRange = _startDate == null && _endDate == null ||
-            (_isDateInRange(patient.createdAt));
-        return matchesSearch && matchesDateRange;
-      }).toList();
-    });
-  }
+        bool matchesDate = true;
 
-  bool _isDateInRange(String createdAt) {
-    try {
-      final createdDate = DateFormat('dd/MM/yyyy HH:mm').parse(createdAt);
-      if (_startDate != null && createdDate.isBefore(_startDate!)) return false;
-      if (_endDate != null) {
-        final endOfDay = DateTime(
-            _endDate!.year, _endDate!.month, _endDate!.day, 23, 59, 59);
-        if (createdDate.isAfter(endOfDay)) return false;
-      }
-      return true;
-    } catch (e) {
-      return true;
-    }
+        if (_startDate != null && _endDate != null) {
+          // For demo purposes, we'll just check if patient is active
+          matchesDate = patient.deletedAt == 'Active';
+        }
+
+        return matchesSearch && matchesDate;
+      }).toList();
+
+      _isFilterActive = _searchController.text.isNotEmpty ||
+          _startDate != null ||
+          _endDate != null;
+    });
   }
 
   void _resetFilters() {
@@ -96,122 +91,215 @@ class _PasienScreenState extends State<PasienScreen> {
       _searchController.clear();
       _startDate = null;
       _endDate = null;
-      _isFilterActive = false;
       _filteredPatients = _allPatients;
+      _isFilterActive = false;
     });
   }
 
-  Future<void> _selectStartDate() async {
-    final DateTime? picked = await showDatePicker(
+  Future<void> _selectDateRange() async {
+    final DateTimeRange? picked = await showDateRangePicker(
       context: context,
-      initialDate: _startDate ?? DateTime.now(),
       firstDate: DateTime(2020),
       lastDate: DateTime.now(),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: Theme.of(context).colorScheme.copyWith(
+                  primary: Theme.of(context).colorScheme.primary,
+                ),
+          ),
+          child: child!,
+        );
+      },
     );
+
     if (picked != null) {
       setState(() {
-        _startDate = picked;
-        _isFilterActive = true;
-        _filterPatients();
+        _startDate = picked.start;
+        _endDate = picked.end;
       });
+      _filterPatients();
     }
   }
 
-  Future<void> _selectEndDate() async {
-    final DateTime? picked = await showDatePicker(
+  void _showPatientDetails(Patient patient) {
+    showModalBottomSheet(
       context: context,
-      initialDate: _endDate ?? DateTime.now(),
-      firstDate: _startDate ?? DateTime(2020),
-      lastDate: DateTime.now(),
-    );
-    if (picked != null) {
-      setState(() {
-        _endDate = picked;
-        _isFilterActive = true;
-        _filterPatients();
-      });
-    }
-  }
-
-  void _handleUpload(String patientId) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Upload data untuk pasien $patientId'),
-        backgroundColor: Colors.green,
-        action: SnackBarAction(
-          label: 'Tutup',
-          textColor: Colors.white,
-          onPressed: () {
-            ScaffoldMessenger.of(context).hideCurrentSnackBar();
-          },
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => DraggableScrollableSheet(
+        initialChildSize: 0.7,
+        minChildSize: 0.5,
+        maxChildSize: 0.9,
+        builder: (context, scrollController) => Container(
+          decoration: BoxDecoration(
+            color: Theme.of(context).scaffoldBackgroundColor,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          child: Column(
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.symmetric(vertical: 12),
+                decoration: BoxDecoration(
+                  color: Colors.grey[300],
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 30,
+                          backgroundColor:
+                              Theme.of(context).primaryColor.withOpacity(0.1),
+                          child: Icon(
+                            Icons.person,
+                            color: Theme.of(context).primaryColor,
+                            size: 30,
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                patient.name,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleLarge
+                                    ?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                              ),
+                              Text(
+                                'ID: ${patient.id}',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyMedium
+                                    ?.copyWith(
+                                      color: Colors.grey[600],
+                                    ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: patient.deletedAt == 'Active'
+                                ? Colors.green.withOpacity(0.1)
+                                : Colors.red.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            patient.deletedAt == 'Active'
+                                ? 'Active'
+                                : 'Inactive',
+                            style: TextStyle(
+                              color: patient.deletedAt == 'Active'
+                                  ? Colors.green
+                                  : Colors.red,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    _buildDetailRow('Created At', patient.createdAt),
+                    _buildDetailRow('Status', patient.deletedAt),
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: () {
+                              Navigator.pop(context);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                      'Edit patient functionality coming soon!'),
+                                  backgroundColor: Colors.blue,
+                                ),
+                              );
+                            },
+                            icon: const Icon(Icons.edit),
+                            label: const Text('Edit'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Theme.of(context).primaryColor,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () {
+                              Navigator.pop(context);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                      'Delete patient functionality coming soon!'),
+                                  backgroundColor: Colors.orange,
+                                ),
+                              );
+                            },
+                            icon: const Icon(Icons.delete),
+                            label: const Text('Delete'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.red,
+                              side: const BorderSide(color: Colors.red),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  void _showFilterDialog() {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text('Filter Options'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('Filter berdasarkan status:'),
-              SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  ElevatedButton(
-                    onPressed: () {
-                      setState(() {
-                        _filteredPatients = _allPatients
-                            .where((p) => p.deletedAt == 'Active')
-                            .toList();
-                      });
-                      Navigator.of(context).pop();
-                    },
-                    child: Text('Active'),
+  Widget _buildDetailRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 100,
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Colors.grey[600],
+                    fontWeight: FontWeight.w500,
                   ),
-                  ElevatedButton(
-                    onPressed: () {
-                      setState(() {
-                        _filteredPatients = _allPatients
-                            .where((p) => p.deletedAt != 'Active')
-                            .toList();
-                      });
-                      Navigator.of(context).pop();
-                    },
-                    child: Text('Deleted'),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text('Tutup'),
             ),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _buildCloudIcon() {
-    return Container(
-      width: 20,
-      height: 20,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Icon(
-        Icons.cloud_upload_outlined,
-        size: 14,
-        color: Theme.of(context).colorScheme.primary,
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -221,6 +309,10 @@ class _PasienScreenState extends State<PasienScreen> {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
+      appBar: const CustomAppBar(
+        title: 'Medical Record',
+        showLogout: true,
+      ),
       body: SingleChildScrollView(
         child: Container(
           decoration: BoxDecoration(
@@ -261,7 +353,7 @@ class _PasienScreenState extends State<PasienScreen> {
                       ],
                     ),
                     child: Icon(
-                      Icons.people_alt_outlined,
+                      Icons.medical_services,
                       size: 40,
                       color: colorScheme.onPrimary,
                     ),
@@ -269,7 +361,7 @@ class _PasienScreenState extends State<PasienScreen> {
                   const SizedBox(height: 24),
 
                   Text(
-                    'Data Pasien',
+                    'Medical Record',
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: colorScheme.onSurface,
@@ -277,7 +369,7 @@ class _PasienScreenState extends State<PasienScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Kelola data pasien dan informasi medis',
+                    'Manage patient medical records',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
@@ -287,136 +379,58 @@ class _PasienScreenState extends State<PasienScreen> {
                   // Search and Filter Section
                   Card(
                     elevation: 4,
-                    shadowColor: colorScheme.shadow.withOpacity(0.1),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
                     child: Padding(
-                      padding: const EdgeInsets.all(16.0),
+                      padding: const EdgeInsets.all(16),
                       child: Column(
                         children: [
-                          // Search Bar
                           TextField(
                             controller: _searchController,
                             decoration: InputDecoration(
-                              hintText: 'Cari pasien...',
-                              prefixIcon: Icon(
-                                Icons.search,
-                                color: colorScheme.primary,
-                              ),
-                              suffixIcon: _searchController.text.isNotEmpty
+                              hintText: 'Search patients...',
+                              prefixIcon: const Icon(Icons.search),
+                              suffixIcon: _isFilterActive
                                   ? IconButton(
-                                      icon: Icon(
-                                        Icons.clear,
-                                        color: colorScheme.primary,
-                                      ),
-                                      onPressed: () {
-                                        _searchController.clear();
-                                        _filterPatients();
-                                      },
+                                      icon: const Icon(Icons.clear),
+                                      onPressed: _resetFilters,
                                     )
                                   : null,
-                              filled: true,
-                              fillColor: colorScheme.surfaceContainer,
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
-                                borderSide:
-                                    BorderSide(color: colorScheme.outline),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: BorderSide(
-                                  color: colorScheme.outline.withOpacity(0.5),
-                                ),
                               ),
                               focusedBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
-                                borderSide: BorderSide(
-                                  color: colorScheme.primary,
-                                  width: 2,
-                                ),
+                                borderSide:
+                                    BorderSide(color: colorScheme.primary),
                               ),
                             ),
+                            onChanged: (_) => _filterPatients(),
                           ),
                           const SizedBox(height: 16),
-
-                          // Date Range and Buttons
-                          Column(
+                          Row(
                             children: [
-                              // Date Range
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: OutlinedButton.icon(
-                                      onPressed: _selectStartDate,
-                                      icon:
-                                          Icon(Icons.calendar_today, size: 16),
-                                      label: Text(
-                                        _startDate != null
-                                            ? DateFormat('dd/MM/yyyy')
-                                                .format(_startDate!)
-                                            : 'Start Date',
-                                        style: TextStyle(fontSize: 12),
-                                      ),
-                                      style: OutlinedButton.styleFrom(
-                                        padding:
-                                            EdgeInsets.symmetric(vertical: 12),
-                                      ),
-                                    ),
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  onPressed: _selectDateRange,
+                                  icon: const Icon(Icons.date_range),
+                                  label: Text(
+                                    _startDate != null && _endDate != null
+                                        ? '${DateFormat('dd/MM/yyyy').format(_startDate!)} - ${DateFormat('dd/MM/yyyy').format(_endDate!)}'
+                                        : 'Select Date Range',
                                   ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: OutlinedButton.icon(
-                                      onPressed: _selectEndDate,
-                                      icon:
-                                          Icon(Icons.calendar_today, size: 16),
-                                      label: Text(
-                                        _endDate != null
-                                            ? DateFormat('dd/MM/yyyy')
-                                                .format(_endDate!)
-                                            : 'End Date',
-                                        style: TextStyle(fontSize: 12),
-                                      ),
-                                      style: OutlinedButton.styleFrom(
-                                        padding:
-                                            EdgeInsets.symmetric(vertical: 12),
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                                ),
                               ),
-                              const SizedBox(height: 12),
-
-                              // Filter and Reset Buttons
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: ElevatedButton.icon(
-                                      onPressed: _showFilterDialog,
-                                      icon: Icon(Icons.filter_list, size: 16),
-                                      label: Text('Filter'),
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: colorScheme.primary,
-                                        foregroundColor: colorScheme.onPrimary,
-                                        padding:
-                                            EdgeInsets.symmetric(vertical: 12),
-                                      ),
-                                    ),
+                              if (_isFilterActive) ...[
+                                const SizedBox(width: 12),
+                                ElevatedButton.icon(
+                                  onPressed: _resetFilters,
+                                  icon: const Icon(Icons.refresh),
+                                  label: const Text('Reset'),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: colorScheme.primary,
+                                    foregroundColor: colorScheme.onPrimary,
                                   ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: OutlinedButton.icon(
-                                      onPressed: _resetFilters,
-                                      icon: Icon(Icons.refresh, size: 16),
-                                      label: Text('Reset'),
-                                      style: OutlinedButton.styleFrom(
-                                        padding:
-                                            EdgeInsets.symmetric(vertical: 12),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ],
                           ),
                         ],
@@ -425,153 +439,169 @@ class _PasienScreenState extends State<PasienScreen> {
                   ),
                   const SizedBox(height: 24),
 
-                  // Patient Table
-                  Card(
-                    elevation: 4,
-                    shadowColor: colorScheme.shadow.withOpacity(0.1),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Column(
-                      children: [
-                        // Table Header
-                        Container(
-                          padding: EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color:
-                                colorScheme.primaryContainer.withOpacity(0.3),
-                            borderRadius: BorderRadius.only(
-                              topLeft: Radius.circular(16),
-                              topRight: Radius.circular(16),
+                  // Patient List
+                  ListView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: _filteredPatients.length,
+                    itemBuilder: (context, index) {
+                      final patient = _filteredPatients[index];
+                      return Card(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        elevation: 2,
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.all(16),
+                          leading: CircleAvatar(
+                            backgroundColor:
+                                colorScheme.primary.withOpacity(0.1),
+                            child: Icon(
+                              Icons.person,
+                              color: colorScheme.primary,
                             ),
                           ),
-                          child: Row(
+                          title: Text(
+                            patient.name,
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                          subtitle: Text('Created: ${patient.createdAt}'),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              Expanded(
-                                  flex: 1,
-                                  child: Text('No',
-                                      style: TextStyle(
-                                          fontWeight: FontWeight.bold))),
-                              Expanded(
-                                  flex: 3,
-                                  child: Text('Pasien',
-                                      style: TextStyle(
-                                          fontWeight: FontWeight.bold))),
-                              Expanded(
-                                  flex: 2,
-                                  child: Text('Created At',
-                                      style: TextStyle(
-                                          fontWeight: FontWeight.bold))),
-                              Expanded(
-                                  flex: 2,
-                                  child: Text('Deleted At',
-                                      style: TextStyle(
-                                          fontWeight: FontWeight.bold))),
-                              Expanded(
-                                  flex: 2,
-                                  child: Text('Action',
-                                      style: TextStyle(
-                                          fontWeight: FontWeight.bold))),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: patient.deletedAt == 'Active'
+                                      ? Colors.green.withOpacity(0.1)
+                                      : Colors.red.withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(
+                                  patient.deletedAt == 'Active'
+                                      ? 'Active'
+                                      : 'Inactive',
+                                  style: TextStyle(
+                                    color: patient.deletedAt == 'Active'
+                                        ? Colors.green
+                                        : Colors.red,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Icon(
+                                Icons.arrow_forward_ios,
+                                color: Colors.grey[400],
+                                size: 16,
+                              ),
                             ],
                           ),
+                          onTap: () => _showPatientDetails(patient),
                         ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 24),
 
-                        // Table Content
-                        Container(
-                          height: 300,
-                          child: _filteredPatients.isEmpty
-                              ? Center(
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.search_off,
-                                        size: 48,
-                                        color: colorScheme.onSurface
-                                            .withOpacity(0.5),
-                                      ),
-                                      SizedBox(height: 8),
-                                      Text(
-                                        'Tidak ada data pasien ditemukan',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodyMedium
-                                            ?.copyWith(
-                                              color: colorScheme.onSurface
-                                                  .withOpacity(0.7),
-                                            ),
-                                      ),
-                                    ],
+                  // Logout Button
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: LogoutButton(
+                      onPressed: () async {
+                        // Show confirmation dialog
+                        final shouldLogout = await showDialog<bool>(
+                          context: context,
+                          builder: (BuildContext context) {
+                            return AlertDialog(
+                              title: const Text('Konfirmasi Logout'),
+                              content: const Text(
+                                  'Apakah Anda yakin ingin keluar dari akun?'),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () =>
+                                      Navigator.of(context).pop(false),
+                                  child: Text(
+                                    'Batal',
+                                    style: TextStyle(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurface,
+                                    ),
                                   ),
-                                )
-                              : ListView.builder(
-                                  itemCount: _filteredPatients.length,
-                                  itemBuilder: (context, index) {
-                                    final patient = _filteredPatients[index];
-                                    return Container(
-                                      padding: EdgeInsets.symmetric(
-                                          horizontal: 16, vertical: 12),
-                                      decoration: BoxDecoration(
-                                        border: Border(
-                                          bottom: BorderSide(
-                                            color: colorScheme.outline
-                                                .withOpacity(0.2),
-                                          ),
-                                        ),
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Expanded(
-                                              flex: 1,
-                                              child: Text('${index + 1}')),
-                                          Expanded(
-                                              flex: 3,
-                                              child: Text(patient.name)),
-                                          Expanded(
-                                              flex: 2,
-                                              child: Text(patient.createdAt,
-                                                  style:
-                                                      TextStyle(fontSize: 12))),
-                                          Expanded(
-                                            flex: 2,
-                                            child: Text(
-                                              patient.deletedAt,
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                color: patient.deletedAt ==
-                                                        'Active'
-                                                    ? Colors.green
-                                                    : Colors.red,
-                                                fontWeight: FontWeight.w500,
-                                              ),
-                                            ),
-                                          ),
-                                          Expanded(
-                                            flex: 2,
-                                            child: OutlinedButton.icon(
-                                              onPressed: () => _handleUpload(
-                                                  patient.id.toString()),
-                                              icon: _buildCloudIcon(),
-                                              label: Text(
-                                                'Upload',
-                                                style: TextStyle(fontSize: 11),
-                                              ),
-                                              style: OutlinedButton.styleFrom(
-                                                padding: EdgeInsets.symmetric(
-                                                    horizontal: 8, vertical: 4),
-                                                minimumSize: Size(0, 32),
-                                                side: BorderSide(
-                                                    color: colorScheme.primary),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                  },
                                 ),
-                        ),
-                      ],
+                                ElevatedButton(
+                                  onPressed: () =>
+                                      Navigator.of(context).pop(true),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor:
+                                        Theme.of(context).colorScheme.error,
+                                    foregroundColor:
+                                        Theme.of(context).colorScheme.onError,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                  ),
+                                  child: const Text('Ya, Keluar'),
+                                ),
+                              ],
+                            );
+                          },
+                        );
+
+                        if (shouldLogout != true) return;
+
+                        // Show loading indicator
+                        showDialog(
+                          context: context,
+                          barrierDismissible: false,
+                          builder: (BuildContext context) {
+                            return const Center(
+                              child: CircularProgressIndicator(),
+                            );
+                          },
+                        );
+
+                        try {
+                          // Call logout API
+                          await UserApi.logout();
+
+                          if (mounted) {
+                            // Close loading dialog
+                            Navigator.of(context).pop();
+
+                            // Show success message
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Logout berhasil!'),
+                                backgroundColor: Colors.green,
+                                duration: Duration(seconds: 2),
+                              ),
+                            );
+
+                            // Navigate to login screen
+                            Navigator.pushReplacementNamed(context, '/login');
+                          }
+                        } catch (e) {
+                          if (mounted) {
+                            // Close loading dialog
+                            Navigator.of(context).pop();
+
+                            // Show error message
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Logout gagal: $e'),
+                                backgroundColor: Colors.red,
+                                duration: const Duration(seconds: 3),
+                              ),
+                            );
+                          }
+                        }
+                      },
                     ),
                   ),
                   const SizedBox(height: 40),
