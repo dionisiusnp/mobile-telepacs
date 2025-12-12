@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:telepacs/util/auth.dart';
+import 'package:telepacs/widgets/app_drawer.dart';
 
 class ImagingScreen extends StatefulWidget {
   const ImagingScreen({super.key});
@@ -186,6 +188,17 @@ class _ImagingScreenState extends State<ImagingScreen> {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
+      appBar: AppBar(
+        title: const Text('Medical Imaging'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout),
+            onPressed: () => Auth.logout(context),
+            tooltip: 'Logout',
+          ),
+        ],
+      ),
+      drawer: const AppDrawer(),
       body: GestureDetector(
         onTap: () {
           if (_isFullscreen) {

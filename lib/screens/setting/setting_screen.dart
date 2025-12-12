@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:telepacs/util/auth.dart';
+import 'package:telepacs/widgets/app_drawer.dart';
 
 class SettingScreen extends StatefulWidget {
   const SettingScreen({super.key});
@@ -13,6 +15,17 @@ class _SettingScreenState extends State<SettingScreen> {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
+      appBar: AppBar(
+        title: const Text('Settings'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout),
+            onPressed: () => Auth.logout(context),
+            tooltip: 'Logout',
+          ),
+        ],
+      ),
+      drawer: const AppDrawer(),
       body: SingleChildScrollView(
         child: Container(
           decoration: BoxDecoration(

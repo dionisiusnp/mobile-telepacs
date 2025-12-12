@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:telepacs/util/auth.dart';
+import 'package:telepacs/widgets/app_drawer.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -339,6 +340,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
+      appBar: AppBar(
+        title: const Text('Profile'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout),
+            onPressed: () => Auth.logout(context),
+            tooltip: 'Logout',
+          ),
+        ],
+      ),
+      drawer: const AppDrawer(),
       body: SingleChildScrollView(
         child: Container(
           decoration: BoxDecoration(
@@ -536,31 +548,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                                 fontWeight: FontWeight.bold,
                                               ),
                                         ),
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                              SizedBox(
-                                width: double.infinity,
-                                height: 48,
-                                child: OutlinedButton(
-                                  onPressed: () => Auth.logout(context),
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: colorScheme.error,
-                                    side: BorderSide(color: colorScheme.error),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                  ),
-                                  child: Text(
-                                    'Keluar',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleMedium
-                                        ?.copyWith(
-                                          color: colorScheme.error,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                  ),
                                 ),
                               ),
                             ],

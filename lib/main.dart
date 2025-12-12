@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:telepacs/screens/imaging/imaging_screen.dart';
+import 'package:telepacs/screens/home/dashboard_screen.dart';
 import 'package:telepacs/screens/authentication/login_screen.dart';
 import 'package:telepacs/screens/splash_screen.dart';
 import 'package:telepacs/util/api_service.dart';
@@ -54,7 +54,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
       return const SplashScreen();
     }
 
-    return _isAuthenticated! ? const ImagingScreen() : const LoginScreen();
+    return _isAuthenticated! ? const DashboardScreen() : const LoginScreen();
   }
 }
 
