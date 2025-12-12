@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:telepacs/screens/imaging/imaging_screen.dart';
-import 'package:telepacs/widgets/medical_records_navigator.dart';
 import 'package:telepacs/widgets/app_drawer.dart';
-import 'package:telepacs/screens/profile/profile_screen.dart';
-import 'package:telepacs/screens/setting/setting_screen.dart';
+import 'package:telepacs/screens/about/about_screen.dart';
 import 'package:telepacs/util/auth.dart';
 
 class DashboardScreen extends StatelessWidget {
@@ -55,12 +53,8 @@ class DashboardScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
 
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 16,
-              crossAxisSpacing: 16,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 _buildQuickAccessCard(
                   context,
@@ -73,30 +67,11 @@ class DashboardScreen extends StatelessWidget {
                 ),
                 _buildQuickAccessCard(
                   context,
-                  'Medical Records',
-                  Icons.folder,
+                  'About',
+                  Icons.info,
                   () => Navigator.push(
                     context,
-                    MaterialPageRoute(
-                        builder: (_) => const MedicalRecordsNavigator()),
-                  ),
-                ),
-                _buildQuickAccessCard(
-                  context,
-                  'Profile',
-                  Icons.person,
-                  () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const ProfileScreen()),
-                  ),
-                ),
-                _buildQuickAccessCard(
-                  context,
-                  'Settings',
-                  Icons.settings,
-                  () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const SettingScreen()),
+                    MaterialPageRoute(builder: (_) => const AboutScreen()),
                   ),
                 ),
               ],
