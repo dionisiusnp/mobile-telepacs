@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:telepacs/util/auth.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -542,15 +543,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 width: double.infinity,
                                 height: 48,
                                 child: OutlinedButton(
-                                  onPressed: () {
-                                    // TODO: Implement logout functionality
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Logout berhasil!'),
-                                        backgroundColor: Colors.green,
-                                      ),
-                                    );
-                                  },
+                                  onPressed: () => Auth.logout(context),
                                   style: OutlinedButton.styleFrom(
                                     foregroundColor: colorScheme.error,
                                     side: BorderSide(color: colorScheme.error),

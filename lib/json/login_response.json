@@ -1,0 +1,16 @@
+
+
+{
+    "user": {
+        "id": 1,
+        "name": "Admin",
+        "email": "admin@telepacs",
+        "email_verified_at": null,
+        "created_at": "2025-11-22T14:18:28.000000Z",
+        "updated_at": "2025-11-22T14:18:28.000000Z",
+        "nik": null,
+        "phone": "085708251737",
+        "is_active": 1
+    },
+    "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIwMTliMDlhYi1mMWFjLTcyYTgtOGY3ZC1hODkxMzNkNTM5YWEiLCJqdGkiOiJmZDliYTM5MzNkM2NmMTFhMjM4N2UwZTFmMzNkODE0NDllMTA4MTNhYmQ1NjE2NDdkY2YxNTdhYTExNTlkZjkxMTY1NjJmNDc2ZGRmZmFiMSIsImlhdCI6MTc2NTU2MTM5MS41OTE1MSwibmJmIjoxNzY1NTYxMzkxLjU5MTUxMSwiZXhwIjoxNzk3MDk3MzkxLjU2NDI2Niwic3ViIjoiMSIsInNjb3BlcyI6W119.bgNOVbX-DXxdQNiAajewzE-C2IWaceK6jqidHy8OI600Pva-p-X3KF-E1kuPuoLgQuPnEyekazlny85zecFcqp6t_U2062FCVwv26LtRxSCZtEPxH6QDeg4oABqDqoPbpMoQo_rhd7Z6jZ5sBCqOqNSrmNSxZ8vj_SuKYTFP-gTmWoOw_9NN_uwUebHmI_t_JSEehUqgyneuGtgsU9xaSRGCwYB0dNUrBAVYTvx1Qv4VgcH6rONUVde3eYRftuJDrPaaMTQi7F57SeFb8DpsQIF5QRzrbLO94KRtbDTQi7CmiW5B8W1eLHxANg5enrYAGAB2rsQU6-ThC-HhVolsdFAj8mDcQbb5LX5bzWg3gIkVj6G1HOybGcwYAeQ75Xb2mkdieLf7mob8kHOHqzK_gSxQUtH8dqcMlVjEBO4nWkvvyANN-4XGZJOXT7D0q7mtX4Rfn77duo9qbIEYKNmgj_U9GprW575xITdMBG3nN6918JB3HJDT6e1cUa1NFldm5ix6p8eQJCsItorfMA9oqfX5ahWAtp9ClXKLRu5e4ardC7C5Rn1k8DXp-nJQq02KdTWmwkDqE86bCUzZnTVKO_FGsEsNTlq56DMXg_23gEqBlwYoP9GZ0erskW2wnG8VZu4nIscYOOJLrpdimtqZ5zCAplcKasOOMS94fcJLsHg"
+}

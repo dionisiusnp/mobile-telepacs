@@ -1,4 +1,9 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:telepacs/model/login_response_model.dart';
+import 'package:telepacs/util/api_service.dart';
+import 'package:telepacs/util/auth.dart';
+import 'package:telepacs/screens/imaging/imaging_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -26,18 +31,56 @@ class _LoginScreenState extends State<LoginScreen> {
       setState(() => _isLoading = true);
 
       try {
-        // TODO: Implement authentication logic here
-        await Future.delayed(const Duration(seconds: 2));
+        final loginPayload = {
+          'email': _emailController.text.trim(),
+          'password': _passwordController.text,
+        };
+        print('🔐 Login Payload: $loginPayload');
+
+        final response = await ApiService.post('/api/login', loginPayload);
+
+        if (response.statusCode == 200) {
+          print('✅ Login Response Status: ${response.statusCode}');
+          print('📦 Login Response Data: ${response.data}');
+
+          final loginResponse = LoginResponse.fromJson(response.data);
+          await Auth.saveToken(loginResponse.token);
+          await Auth.saveUserid(loginResponse.user.id);
+
+          if (mounted) {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (context) => const ImagingScreen()),
+            );
+          }
+        } else {
+          throw Exception('Login failed with status: ${response.statusCode}');
+        }
+      } on DioException catch (e) {
+        print('❌ Login DioException: ${e.message}');
+        print('📊 Login Error Response: ${e.response?.data}');
+        print('🔢 Login Error Status: ${e.response?.statusCode}');
+
+        String errorMessage = 'Login gagal';
+        if (e.response?.statusCode == 401) {
+          errorMessage = 'Email atau password salah';
+        } else if (e.response?.statusCode == 422) {
+          errorMessage = 'Data tidak valid';
+        } else if (e.type == DioExceptionType.connectionTimeout) {
+          errorMessage = 'Koneksi timeout';
+        }
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Login berhasil!'),
-              backgroundColor: Colors.green,
+            SnackBar(
+              content: Text(errorMessage),
+              backgroundColor: Colors.red,
             ),
           );
         }
       } catch (e) {
+        print('💥 Login General Error: $e');
+
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -291,9 +334,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Text(
                           'atau',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
-                              ),
+                          style:
+                              Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
                         ),
                       ),
                       Expanded(
@@ -324,10 +368,11 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         child: Text(
                           'Daftar di sini',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: colorScheme.primary,
-                                fontWeight: FontWeight.bold,
-                              ),
+                          style:
+                              Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                    color: colorScheme.primary,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                         ),
                       ),
                     ],
