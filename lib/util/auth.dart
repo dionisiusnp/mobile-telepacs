@@ -28,50 +28,32 @@ class Auth {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('auth_token');
     await prefs.remove('user_id');
+    print('Auth: Token cleared on logout'); // Debug logging
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (context) => const LoginScreen()),
     );
   }
 
-  static bool isTokenExpired(String token) {
-    try {
-      final parts = token.split('.');
-      if (parts.length != 3) return true;
-      final payload = json
-          .decode(utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))));
-      final exp = payload['exp'];
-      if (exp == null) return true;
-      final expiry = DateTime.fromMillisecondsSinceEpoch(exp * 1000);
-      return DateTime.now().isAfter(expiry);
-    } catch (e) {
-      return true;
-    }
-  }
-
   static Future<bool> isAuthenticated() async {
     final token = await getToken();
-    if (token == null) return false;
-    return !isTokenExpired(token);
+    return token != null;
   }
 
   static Future<Map<String, String>> getHeaders() async {
     final token = await getToken();
-    if (token != null && !isTokenExpired(token)) {
-      return {
-        "Content-Type": "application/json",
-        "Accept": "application/json",
-        "Authorization": "Bearer $token",
-      };
+    final headers = {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+    };
+
+    if (token != null) {
+      headers["Authorization"] = "Bearer $token";
+      print('Auth: Using token for request'); // Debug logging
     } else {
-      // Token expired or missing, clear it
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove('auth_token');
-      await prefs.remove('user_id');
-      return {
-        "Content-Type": "application/json",
-        "Accept": "application/json",
-      };
+      print('Auth: No token available'); // Debug logging
     }
+
+    return headers;
   }
 }

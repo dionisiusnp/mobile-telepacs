@@ -1,102 +1,133 @@
 import 'dart:convert';
 
+class Study {
+  int? id;
+  String? studyDescription;
+
+  Study({this.id, this.studyDescription});
+
+  factory Study.fromJson(Map<String, dynamic> map) {
+    return Study(id: map["id"], studyDescription: map["study_description"]);
+  }
+
+  Map<String, dynamic> toJson() {
+    return {"id": id, "study_description": studyDescription};
+  }
+}
+
 class SeriesModel {
   int? id;
-  String? study_id;
-  String? series_instance_uid;
-  int? series_number;
-  String? frame_of_reference_uid;
+  int? studyId;
+  String? seriesInstanceUid;
+  int? seriesNumber;
+  String? frameOfReferenceUid;
   String? modality;
-  String? series_description;
-  String? body_part_examined;
+  String? seriesDescription;
+  String? bodyPartExamined;
   String? laterality;
   String? manufacturer;
-  String? manufacturer_model_name;
-  String? station_name;
-  String? protocol_name;
-  DateTime? performed_procedure_step_description;
-  DateTime? series_date;
-  DateTime? series_time;
-  int? instance_count;
-  int?
-  is_multiframe; //aslinya boolean tp katanya di rubah jadi int aja karena hasilnya 0 klau ga 1//
-  DateTime? created_at;
-  DateTime? updated_at;
-  DateTime? deleted_at;
+  String? manufacturerModelName;
+  String? stationName;
+  String? protocolName;
+  String? performedProcedureStepDescription;
+  String? seriesDate;
+  String? seriesTime;
+  int? instanceCount;
+  int? isMultiframe;
+  DateTime? createdAt;
+  DateTime? updatedAt;
+  DateTime? deletedAt;
+  Study? study;
 
   SeriesModel({
     this.id,
-    this.study_id,
-    this.series_instance_uid,
-    this.frame_of_reference_uid,
+    this.studyId,
+    this.seriesInstanceUid,
+    this.seriesNumber,
+    this.frameOfReferenceUid,
     this.modality,
-    this.series_description,
-    this.body_part_examined,
+    this.seriesDescription,
+    this.bodyPartExamined,
     this.laterality,
     this.manufacturer,
-    this.manufacturer_model_name,
-    this.station_name,
-    this.protocol_name,
-    this.performed_procedure_step_description,
-    this.series_date,
-    this.series_time,
-    this.instance_count,
-    this.is_multiframe,
-    this.created_at,
-    this.updated_at,
-    this.deleted_at,
+    this.manufacturerModelName,
+    this.stationName,
+    this.protocolName,
+    this.performedProcedureStepDescription,
+    this.seriesDate,
+    this.seriesTime,
+    this.instanceCount,
+    this.isMultiframe,
+    this.createdAt,
+    this.updatedAt,
+    this.deletedAt,
+    this.study,
   });
+
   factory SeriesModel.fromJson(Map<String, dynamic> map) {
     return SeriesModel(
       id: map["id"],
-      study_id: map["study_id"],
-      series_instance_uid: map["series_instance_uid"],
-      frame_of_reference_uid: map["frame_of_reference_uid"],
-      body_part_examined: map["body_part_examined"],
+      studyId: map["study_id"],
+      seriesInstanceUid: map["series_instance_uid"],
+      seriesNumber: map["series_number"],
+      frameOfReferenceUid: map["frame_of_reference_uid"],
+      modality: map["modality"],
+      seriesDescription: map["series_description"],
+      bodyPartExamined: map["body_part_examined"],
       laterality: map["laterality"],
       manufacturer: map["manufacturer"],
-      manufacturer_model_name: map["manufacturer_model_name"],
-      station_name: map["station_name"],
-      protocol_name: map["protocol_name"],
-      performed_procedure_step_description:
+      manufacturerModelName: map["manufacturer_model_name"],
+      stationName: map["station_name"],
+      protocolName: map["protocol_name"],
+      performedProcedureStepDescription:
           map["performed_procedure_step_description"],
-      series_date: DateTime.parse(map["series_date"]),
-      series_time: DateTime.parse(map["series_time"]),
-      instance_count: map["instance_count"],
-      is_multiframe: map["is_multiframe"],
-      created_at: DateTime.parse(map["created_at"]),
-      updated_at: DateTime.parse(map["updated_at"]),
-      deleted_at: DateTime.parse(map["deleted_at"]),
+      seriesDate: map["series_date"],
+      seriesTime: map["series_time"],
+      instanceCount: map["instance_count"],
+      isMultiframe: map["is_multiframe"],
+      createdAt: map["created_at"] != null
+          ? DateTime.parse(map["created_at"])
+          : null,
+      updatedAt: map["updated_at"] != null
+          ? DateTime.parse(map["updated_at"])
+          : null,
+      deletedAt: map["deleted_at"] != null
+          ? DateTime.parse(map["deleted_at"])
+          : null,
+      study: map["study"] != null ? Study.fromJson(map["study"]) : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
       "id": id,
-      "study_id": study_id,
-      "series_instance_uid": series_instance_uid,
-      "frame_of_reference_uid": frame_of_reference_uid,
-      "body_part_examined": body_part_examined,
+      "study_id": studyId,
+      "series_instance_uid": seriesInstanceUid,
+      "series_number": seriesNumber,
+      "frame_of_reference_uid": frameOfReferenceUid,
+      "modality": modality,
+      "series_description": seriesDescription,
+      "body_part_examined": bodyPartExamined,
       "laterality": laterality,
       "manufacturer": manufacturer,
-      "manufacturer_model_name": manufacturer_model_name,
-      "station_name": station_name,
-      "protocol_name": protocol_name,
-      "performed_procedure_step_description":
-          performed_procedure_step_description,
-      "series_date": series_date?.toIso8601String(),
-      "series_time": series_time?.toIso8601String(),
-      "instance_count": instance_count,
-      "is_multiframe": is_multiframe,
-      "created_at": created_at?.toIso8601String(),
-      "updated_at": updated_at?.toIso8601String(),
-      "deleted_at": deleted_at?.toIso8601String(),
+      "manufacturer_model_name": manufacturerModelName,
+      "station_name": stationName,
+      "protocol_name": protocolName,
+      "performed_procedure_step_description": performedProcedureStepDescription,
+      "series_date": seriesDate,
+      "series_time": seriesTime,
+      "instance_count": instanceCount,
+      "is_multiframe": isMultiframe,
+      "created_at": createdAt?.toIso8601String(),
+      "updated_at": updatedAt?.toIso8601String(),
+      "deleted_at": deletedAt?.toIso8601String(),
+      "study": study?.toJson(),
     };
   }
 
   @override
   String toString() {
-    return 'SeriesModel{id: $id, study_id: $study_id, series_instance_uid: $series_instance_uid, frame_of_reference_uid: $frame_of_reference_uid, body_part_examined: $body_part_examined, laterality: $laterality, manufacturer: $manufacturer, manufacturer_model_name: $manufacturer_model_name, station_name: $station_name,protocol_name: $protocol_name , performed_procedure_step_description: $performed_procedure_step_description, series_date: $series_date, series_time: $series_time, instance_count: $instance_count,"is_multiframe": $is_multiframe,created_at: $created_at, updated_at: $updated_at, deleted_at: $deleted_at}';
+    return 'SeriesModel{id: $id, studyId: $studyId, seriesInstanceUid: $seriesInstanceUid, seriesNumber: $seriesNumber, frameOfReferenceUid: $frameOfReferenceUid, modality: $modality, seriesDescription: $seriesDescription, bodyPartExamined: $bodyPartExamined, laterality: $laterality, manufacturer: $manufacturer, manufacturerModelName: $manufacturerModelName, stationName: $stationName, protocolName: $protocolName, performedProcedureStepDescription: $performedProcedureStepDescription, seriesDate: $seriesDate, seriesTime: $seriesTime, instanceCount: $instanceCount, isMultiframe: $isMultiframe, createdAt: $createdAt, updatedAt: $updatedAt, deletedAt: $deletedAt, study: $study}';
   }
 }
 

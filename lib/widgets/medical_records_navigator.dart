@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:telepacs/screens/medical_record/pasien_screen.dart';
-import 'package:telepacs/screens/medical_record/studi_screen.dart';
+import 'package:telepacs/screens/medical_record/studies_screen.dart';
 import 'package:telepacs/screens/medical_record/series_screen.dart';
+import 'package:telepacs/screens/medical_record/instances_screen.dart';
 import 'package:telepacs/util/auth.dart';
 
 class MedicalRecordsNavigator extends StatefulWidget {
@@ -49,19 +49,15 @@ class _MedicalRecordsNavigatorState extends State<MedicalRecordsNavigator>
         bottom: TabBar(
           controller: _tabController,
           tabs: const [
-            Tab(text: 'Patients', icon: Icon(Icons.people)),
             Tab(text: 'Studies', icon: Icon(Icons.analytics)),
             Tab(text: 'Series', icon: Icon(Icons.view_list)),
+            Tab(text: 'Instances', icon: Icon(Icons.image)),
           ],
         ),
       ),
       body: TabBarView(
         controller: _tabController,
-        children: const [
-          PasienScreen(),
-          StudiScreen(),
-          SeriesScreen(),
-        ],
+        children: [StudiesScreen(), SeriesScreen(), InstancesScreen()],
       ),
     );
   }

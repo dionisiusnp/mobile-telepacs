@@ -1,16 +1,14 @@
-
-
 {
     "user": {
-        "id": 1,
-        "name": "Admin",
-        "email": "admin@telepacs",
-        "email_verified_at": null,
-        "created_at": "2025-11-22T14:18:28.000000Z",
-        "updated_at": "2025-11-22T14:18:28.000000Z",
-        "nik": null,
-        "phone": "085708251737",
+        "id": 2,
+        "name": "Hayley Anderson",
+        "email": "elizabeth86@example.com",
+        "email_verified_at": "2025-12-22T22:08:27.000000Z",
+        "created_at": "2025-12-22T22:08:28.000000Z",
+        "updated_at": "2025-12-22T22:08:28.000000Z",
+        "nik": "1234567890123457",
+        "phone": "082011420629",
         "is_active": 1
     },
-    "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIwMTliMDlhYi1mMWFjLTcyYTgtOGY3ZC1hODkxMzNkNTM5YWEiLCJqdGkiOiJmZDliYTM5MzNkM2NmMTFhMjM4N2UwZTFmMzNkODE0NDllMTA4MTNhYmQ1NjE2NDdkY2YxNTdhYTExNTlkZjkxMTY1NjJmNDc2ZGRmZmFiMSIsImlhdCI6MTc2NTU2MTM5MS41OTE1MSwibmJmIjoxNzY1NTYxMzkxLjU5MTUxMSwiZXhwIjoxNzk3MDk3MzkxLjU2NDI2Niwic3ViIjoiMSIsInNjb3BlcyI6W119.bgNOVbX-DXxdQNiAajewzE-C2IWaceK6jqidHy8OI600Pva-p-X3KF-E1kuPuoLgQuPnEyekazlny85zecFcqp6t_U2062FCVwv26LtRxSCZtEPxH6QDeg4oABqDqoPbpMoQo_rhd7Z6jZ5sBCqOqNSrmNSxZ8vj_SuKYTFP-gTmWoOw_9NN_uwUebHmI_t_JSEehUqgyneuGtgsU9xaSRGCwYB0dNUrBAVYTvx1Qv4VgcH6rONUVde3eYRftuJDrPaaMTQi7F57SeFb8DpsQIF5QRzrbLO94KRtbDTQi7CmiW5B8W1eLHxANg5enrYAGAB2rsQU6-ThC-HhVolsdFAj8mDcQbb5LX5bzWg3gIkVj6G1HOybGcwYAeQ75Xb2mkdieLf7mob8kHOHqzK_gSxQUtH8dqcMlVjEBO4nWkvvyANN-4XGZJOXT7D0q7mtX4Rfn77duo9qbIEYKNmgj_U9GprW575xITdMBG3nN6918JB3HJDT6e1cUa1NFldm5ix6p8eQJCsItorfMA9oqfX5ahWAtp9ClXKLRu5e4ardC7C5Rn1k8DXp-nJQq02KdTWmwkDqE86bCUzZnTVKO_FGsEsNTlq56DMXg_23gEqBlwYoP9GZ0erskW2wnG8VZu4nIscYOOJLrpdimtqZ5zCAplcKasOOMS94fcJLsHg"
+    "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIwMTliNDgzYS05ODdjLTcxOTctYjVjZC0zZjZmMWVmZWM3MzMiLCJqdGkiOiI3OWI3YzdlZDEzNjE0ZDllYWM4NzQyN2IyNGM4ODMxNzU4Y2UxMjBlMjM4MGNkOTg0MWQ0NjE2NjdmM2MzMTdiYzY0MjU2YzhiM2JjZGFlOCIsImlhdCI6MTc2NjQ0NTU3OC42ODQ3NzMsIm5iZiI6MTc2NjQ0NTU3OC42ODQ3NzQsImV4cCI6MTc5Nzk4MTU3OC42NzgwNSwic3ViIjoiMiIsInNjb3BlcyI6W119.j9Wmydjn9xNObAuIYbXslcCt_gbB_J9MOE91yVLEq4cs41erYfum2oUTfpkWFuZyN_NcEqiS7LF_mOTbNxqi-TOzr35heTsz9lF-qvR58GdONIJMUqG9hvQrx27bplDzjRsdHXO6PLKyOfHCizjSbGtS71Srp6Z2prnBqs0AYCFzMu5nV2BuYRlKXQ-TRLlR3fmHFM-05eDGFgknXq5LJnL5atYriLa-xZS09WcTQsQ_k7sQ2DgS8HIzivY6GKGpu1pmLA2zKzqvsNXb5_lve8dIUllGqx1TImWkvsoZ6vRNV9GAP79aO84jzdKrA0Vfy19av8ZuPkK2g0jqjHbYd5q0KJzQJTO2yELKjgR-UxeczXcVnW2LHtAe-5xRywBq17imayNbU47eGGvoacalGgbQdsBwsAR4PvGIzMiugo1Qmy9u_zTRq1daZrdoolldOTGRz_g7b2Y7m7NAibP88S2_mM_ofXCLM8Im7Q1Tz1xIq7_T5cBr9wbXYZwSVemD_nISCcLyzSOVzaatfn5TZdIFaHGgfhPJIPBTrBOlbHgp9O-_2UjB6T5fAt0vJK0UzK3N005j3osa85jVptpuKYvX5T67agcr91L9UMCV5qWGYBtu7KGig3FlNDq_cMqcnpAJhonDSHm79NVb6zoTEga7KgkvYk0k1sz-hcbWPQY"
 }

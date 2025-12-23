@@ -1,60 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:telepacs/model/studi_model.dart';
+import 'package:telepacs/util/api_service.dart';
 
-class PasienScreen extends StatefulWidget {
-  const PasienScreen({super.key});
+class StudiesScreen extends StatefulWidget {
+  const StudiesScreen({super.key});
 
   @override
-  State<PasienScreen> createState() => _PasienScreenState();
+  State<StudiesScreen> createState() => _StudiesScreenState();
 }
 
-class _PasienScreenState extends State<PasienScreen> {
+class _StudiesScreenState extends State<StudiesScreen> {
   final _searchController = TextEditingController();
   DateTime? _startDate;
   DateTime? _endDate;
   bool _isFilterActive = false;
+  bool _isLoading = true;
+  String? _errorMessage;
 
-  // Sample patient data
-  final List<Patient> _allPatients = [
-    Patient(
-      id: 1,
-      name: 'John Doe',
-      createdAt: '15/01/2024 10:30',
-      deletedAt: 'Active',
-    ),
-    Patient(
-      id: 2,
-      name: 'Jane Smith',
-      createdAt: '16/01/2024 14:15',
-      deletedAt: '17/01/2024 09:00',
-    ),
-    Patient(
-      id: 3,
-      name: 'Robert Johnson',
-      createdAt: '18/01/2024 08:45',
-      deletedAt: 'Active',
-    ),
-    Patient(
-      id: 4,
-      name: 'Emily Davis',
-      createdAt: '19/01/2024 11:20',
-      deletedAt: '20/01/2024 16:30',
-    ),
-    Patient(
-      id: 5,
-      name: 'Michael Wilson',
-      createdAt: '21/01/2024 09:15',
-      deletedAt: 'Active',
-    ),
-  ];
-
-  List<Patient> _filteredPatients = [];
+  List<StudyModel> _allStudies = [];
+  List<StudyModel> _filteredStudies = [];
 
   @override
   void initState() {
     super.initState();
-    _filteredPatients = _allPatients;
-    _searchController.addListener(_filterPatients);
+    _filteredStudies = _allStudies;
+    _searchController.addListener(_filterStudies);
+    _fetchStudies();
   }
 
   @override
@@ -63,32 +35,66 @@ class _PasienScreenState extends State<PasienScreen> {
     super.dispose();
   }
 
-  void _filterPatients() {
+  Future<void> _fetchStudies() async {
     setState(() {
-      _filteredPatients = _allPatients.where((patient) {
-        final matchesSearch = patient.name
-            .toLowerCase()
-            .contains(_searchController.text.toLowerCase());
-        final matchesDateRange = _startDate == null && _endDate == null ||
-            (_isDateInRange(patient.createdAt));
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final response = await ApiService.getStudies();
+      if (response.statusCode == 200) {
+        final data = response.data['data'] as List;
+        _allStudies = data.map((item) => StudyModel.fromJson(item)).toList();
+        _filterStudies();
+      } else {
+        _errorMessage = 'Failed to load studies';
+      }
+    } catch (e) {
+      _errorMessage = 'Error: $e';
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+
+  void _filterStudies() {
+    setState(() {
+      _filteredStudies = _allStudies.where((study) {
+        final matchesSearch =
+            (study.studyDescription ?? '').toLowerCase().contains(
+              _searchController.text.toLowerCase(),
+            ) ||
+            (study.patient?.nameDicom ?? '').toLowerCase().contains(
+              _searchController.text.toLowerCase(),
+            ) ||
+            (study.modality ?? '').toLowerCase().contains(
+              _searchController.text.toLowerCase(),
+            );
+        final matchesDateRange =
+            _startDate == null && _endDate == null ||
+            (_isDateInRange(study.createdAt));
         return matchesSearch && matchesDateRange;
       }).toList();
     });
   }
 
-  bool _isDateInRange(String createdAt) {
-    try {
-      final createdDate = DateFormat('dd/MM/yyyy HH:mm').parse(createdAt);
-      if (_startDate != null && createdDate.isBefore(_startDate!)) return false;
-      if (_endDate != null) {
-        final endOfDay = DateTime(
-            _endDate!.year, _endDate!.month, _endDate!.day, 23, 59, 59);
-        if (createdDate.isAfter(endOfDay)) return false;
-      }
-      return true;
-    } catch (e) {
-      return true;
+  bool _isDateInRange(DateTime? createdAt) {
+    if (createdAt == null) return true;
+    if (_startDate != null && createdAt.isBefore(_startDate!)) return false;
+    if (_endDate != null) {
+      final endOfDay = DateTime(
+        _endDate!.year,
+        _endDate!.month,
+        _endDate!.day,
+        23,
+        59,
+        59,
+      );
+      if (createdAt.isAfter(endOfDay)) return false;
     }
+    return true;
   }
 
   void _resetFilters() {
@@ -97,7 +103,7 @@ class _PasienScreenState extends State<PasienScreen> {
       _startDate = null;
       _endDate = null;
       _isFilterActive = false;
-      _filteredPatients = _allPatients;
+      _filteredStudies = _allStudies;
     });
   }
 
@@ -112,7 +118,7 @@ class _PasienScreenState extends State<PasienScreen> {
       setState(() {
         _startDate = picked;
         _isFilterActive = true;
-        _filterPatients();
+        _filterStudies();
       });
     }
   }
@@ -128,16 +134,16 @@ class _PasienScreenState extends State<PasienScreen> {
       setState(() {
         _endDate = picked;
         _isFilterActive = true;
-        _filterPatients();
+        _filterStudies();
       });
     }
   }
 
-  void _handleUpload(String patientId) {
+  void _handleStudyAction(String studyId) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Upload data untuk pasien $patientId'),
-        backgroundColor: Colors.green,
+        content: Text('Aksi untuk study $studyId'),
+        backgroundColor: Colors.blue,
         action: SnackBarAction(
           label: 'Tutup',
           textColor: Colors.white,
@@ -154,7 +160,7 @@ class _PasienScreenState extends State<PasienScreen> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: Text('Filter Options'),
+          title: Text('Filter Studies'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -166,24 +172,24 @@ class _PasienScreenState extends State<PasienScreen> {
                   ElevatedButton(
                     onPressed: () {
                       setState(() {
-                        _filteredPatients = _allPatients
-                            .where((p) => p.deletedAt == 'Active')
+                        _filteredStudies = _allStudies
+                            .where((s) => s.retentionStatus == 'archived')
+                            .toList();
+                      });
+                      Navigator.of(context).pop();
+                    },
+                    child: Text('Archived'),
+                  ),
+                  ElevatedButton(
+                    onPressed: () {
+                      setState(() {
+                        _filteredStudies = _allStudies
+                            .where((s) => s.retentionStatus != 'archived')
                             .toList();
                       });
                       Navigator.of(context).pop();
                     },
                     child: Text('Active'),
-                  ),
-                  ElevatedButton(
-                    onPressed: () {
-                      setState(() {
-                        _filteredPatients = _allPatients
-                            .where((p) => p.deletedAt != 'Active')
-                            .toList();
-                      });
-                      Navigator.of(context).pop();
-                    },
-                    child: Text('Deleted'),
                   ),
                 ],
               ),
@@ -200,19 +206,38 @@ class _PasienScreenState extends State<PasienScreen> {
     );
   }
 
-  Widget _buildCloudIcon() {
+  Widget _buildStudyIcon(String? modality) {
+    IconData iconData;
+    Color iconColor;
+
+    if (modality == null) {
+      iconData = Icons.image;
+      iconColor = Colors.grey;
+    } else if (modality.contains('CT')) {
+      iconData = Icons.scanner;
+      iconColor = Colors.blue;
+    } else if (modality.contains('MRI')) {
+      iconData = Icons.psychology;
+      iconColor = Colors.purple;
+    } else if (modality.contains('XR') || modality.contains('X-ray')) {
+      iconData = Icons.broken_image;
+      iconColor = Colors.orange;
+    } else if (modality.contains('US')) {
+      iconData = Icons.waves;
+      iconColor = Colors.teal;
+    } else {
+      iconData = Icons.image;
+      iconColor = Colors.grey;
+    }
+
     return Container(
-      width: 20,
-      height: 20,
+      width: 24,
+      height: 24,
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(4),
+        color: iconColor.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(6),
       ),
-      child: Icon(
-        Icons.cloud_upload_outlined,
-        size: 14,
-        color: Theme.of(context).colorScheme.primary,
-      ),
+      child: Icon(iconData, size: 14, color: iconColor),
     );
   }
 
@@ -261,7 +286,7 @@ class _PasienScreenState extends State<PasienScreen> {
                       ],
                     ),
                     child: Icon(
-                      Icons.people_alt_outlined,
+                      Icons.medical_services_outlined,
                       size: 40,
                       color: colorScheme.onPrimary,
                     ),
@@ -269,18 +294,18 @@ class _PasienScreenState extends State<PasienScreen> {
                   const SizedBox(height: 24),
 
                   Text(
-                    'Data Pasien',
+                    'Data Studies',
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: colorScheme.onSurface,
-                        ),
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.onSurface,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Kelola data pasien dan informasi medis',
+                    'Kelola data studi medis pasien',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: 32),
 
@@ -299,7 +324,7 @@ class _PasienScreenState extends State<PasienScreen> {
                           TextField(
                             controller: _searchController,
                             decoration: InputDecoration(
-                              hintText: 'Cari pasien...',
+                              hintText: 'Cari studi...',
                               prefixIcon: Icon(
                                 Icons.search,
                                 color: colorScheme.primary,
@@ -312,7 +337,7 @@ class _PasienScreenState extends State<PasienScreen> {
                                       ),
                                       onPressed: () {
                                         _searchController.clear();
-                                        _filterPatients();
+                                        _filterStudies();
                                       },
                                     )
                                   : null,
@@ -320,8 +345,9 @@ class _PasienScreenState extends State<PasienScreen> {
                               fillColor: colorScheme.surfaceContainer,
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
-                                borderSide:
-                                    BorderSide(color: colorScheme.outline),
+                                borderSide: BorderSide(
+                                  color: colorScheme.outline,
+                                ),
                               ),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
@@ -349,18 +375,22 @@ class _PasienScreenState extends State<PasienScreen> {
                                   Expanded(
                                     child: OutlinedButton.icon(
                                       onPressed: _selectStartDate,
-                                      icon:
-                                          Icon(Icons.calendar_today, size: 16),
+                                      icon: Icon(
+                                        Icons.calendar_today,
+                                        size: 16,
+                                      ),
                                       label: Text(
                                         _startDate != null
-                                            ? DateFormat('dd/MM/yyyy')
-                                                .format(_startDate!)
+                                            ? DateFormat(
+                                                'dd/MM/yyyy',
+                                              ).format(_startDate!)
                                             : 'Start Date',
                                         style: TextStyle(fontSize: 12),
                                       ),
                                       style: OutlinedButton.styleFrom(
-                                        padding:
-                                            EdgeInsets.symmetric(vertical: 12),
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 12,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -368,18 +398,22 @@ class _PasienScreenState extends State<PasienScreen> {
                                   Expanded(
                                     child: OutlinedButton.icon(
                                       onPressed: _selectEndDate,
-                                      icon:
-                                          Icon(Icons.calendar_today, size: 16),
+                                      icon: Icon(
+                                        Icons.calendar_today,
+                                        size: 16,
+                                      ),
                                       label: Text(
                                         _endDate != null
-                                            ? DateFormat('dd/MM/yyyy')
-                                                .format(_endDate!)
+                                            ? DateFormat(
+                                                'dd/MM/yyyy',
+                                              ).format(_endDate!)
                                             : 'End Date',
                                         style: TextStyle(fontSize: 12),
                                       ),
                                       style: OutlinedButton.styleFrom(
-                                        padding:
-                                            EdgeInsets.symmetric(vertical: 12),
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 12,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -398,8 +432,9 @@ class _PasienScreenState extends State<PasienScreen> {
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor: colorScheme.primary,
                                         foregroundColor: colorScheme.onPrimary,
-                                        padding:
-                                            EdgeInsets.symmetric(vertical: 12),
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 12,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -410,8 +445,9 @@ class _PasienScreenState extends State<PasienScreen> {
                                       icon: Icon(Icons.refresh, size: 16),
                                       label: Text('Reset'),
                                       style: OutlinedButton.styleFrom(
-                                        padding:
-                                            EdgeInsets.symmetric(vertical: 12),
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 12,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -425,7 +461,7 @@ class _PasienScreenState extends State<PasienScreen> {
                   ),
                   const SizedBox(height: 24),
 
-                  // Patient Table
+                  // Studies Table
                   Card(
                     elevation: 4,
                     shadowColor: colorScheme.shadow.withOpacity(0.1),
@@ -438,8 +474,9 @@ class _PasienScreenState extends State<PasienScreen> {
                         Container(
                           padding: EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color:
-                                colorScheme.primaryContainer.withOpacity(0.3),
+                            color: colorScheme.primaryContainer.withOpacity(
+                              0.3,
+                            ),
                             borderRadius: BorderRadius.only(
                               topLeft: Radius.circular(16),
                               topRight: Radius.circular(16),
@@ -448,30 +485,40 @@ class _PasienScreenState extends State<PasienScreen> {
                           child: Row(
                             children: [
                               Expanded(
-                                  flex: 1,
-                                  child: Text('No',
-                                      style: TextStyle(
-                                          fontWeight: FontWeight.bold))),
+                                flex: 1,
+                                child: Text(
+                                  'No',
+                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                              ),
                               Expanded(
-                                  flex: 3,
-                                  child: Text('Pasien',
-                                      style: TextStyle(
-                                          fontWeight: FontWeight.bold))),
+                                flex: 3,
+                                child: Text(
+                                  'Patient',
+                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                              ),
                               Expanded(
-                                  flex: 2,
-                                  child: Text('Created At',
-                                      style: TextStyle(
-                                          fontWeight: FontWeight.bold))),
+                                flex: 3,
+                                child: Text(
+                                  'Study',
+                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                              ),
                               Expanded(
-                                  flex: 2,
-                                  child: Text('Deleted At',
-                                      style: TextStyle(
-                                          fontWeight: FontWeight.bold))),
+                                flex: 2,
+                                child: Text(
+                                  'Modality',
+                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                              ),
                               Expanded(
-                                  flex: 2,
-                                  child: Text('Action',
-                                      style: TextStyle(
-                                          fontWeight: FontWeight.bold))),
+                                flex: 2,
+                                child: Text(
+                                  'Date',
+                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -479,7 +526,29 @@ class _PasienScreenState extends State<PasienScreen> {
                         // Table Content
                         Container(
                           height: 300,
-                          child: _filteredPatients.isEmpty
+                          child: _isLoading
+                              ? Center(child: CircularProgressIndicator())
+                              : _errorMessage != null
+                              ? Center(
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.error,
+                                        size: 48,
+                                        color: colorScheme.error,
+                                      ),
+                                      SizedBox(height: 8),
+                                      Text(
+                                        _errorMessage!,
+                                        style: TextStyle(
+                                          color: colorScheme.error,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                )
+                              : _filteredStudies.isEmpty
                               ? Center(
                                   child: Column(
                                     mainAxisAlignment: MainAxisAlignment.center,
@@ -492,7 +561,7 @@ class _PasienScreenState extends State<PasienScreen> {
                                       ),
                                       SizedBox(height: 8),
                                       Text(
-                                        'Tidak ada data pasien ditemukan',
+                                        'Tidak ada data studi ditemukan',
                                         style: Theme.of(context)
                                             .textTheme
                                             .bodyMedium
@@ -505,12 +574,14 @@ class _PasienScreenState extends State<PasienScreen> {
                                   ),
                                 )
                               : ListView.builder(
-                                  itemCount: _filteredPatients.length,
+                                  itemCount: _filteredStudies.length,
                                   itemBuilder: (context, index) {
-                                    final patient = _filteredPatients[index];
+                                    final study = _filteredStudies[index];
                                     return Container(
                                       padding: EdgeInsets.symmetric(
-                                          horizontal: 16, vertical: 12),
+                                        horizontal: 16,
+                                        vertical: 12,
+                                      ),
                                       decoration: BoxDecoration(
                                         border: Border(
                                           bottom: BorderSide(
@@ -522,47 +593,58 @@ class _PasienScreenState extends State<PasienScreen> {
                                       child: Row(
                                         children: [
                                           Expanded(
-                                              flex: 1,
-                                              child: Text('${index + 1}')),
+                                            flex: 1,
+                                            child: Text('${index + 1}'),
+                                          ),
                                           Expanded(
-                                              flex: 3,
-                                              child: Text(patient.name)),
-                                          Expanded(
-                                              flex: 2,
-                                              child: Text(patient.createdAt,
-                                                  style:
-                                                      TextStyle(fontSize: 12))),
-                                          Expanded(
-                                            flex: 2,
+                                            flex: 3,
                                             child: Text(
-                                              patient.deletedAt,
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                color: patient.deletedAt ==
-                                                        'Active'
-                                                    ? Colors.green
-                                                    : Colors.red,
-                                                fontWeight: FontWeight.w500,
-                                              ),
+                                              study.patient?.nameDicom ?? 'N/A',
+                                            ),
+                                          ),
+                                          Expanded(
+                                            flex: 3,
+                                            child: Row(
+                                              children: [
+                                                _buildStudyIcon(study.modality),
+                                                SizedBox(width: 6),
+                                                Expanded(
+                                                  child: Text(
+                                                    study.studyDescription ??
+                                                        'N/A',
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    maxLines: 1,
+                                                    style: TextStyle(
+                                                      fontWeight:
+                                                          FontWeight.w500,
+                                                      fontSize: 12,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ),
                                           Expanded(
                                             flex: 2,
-                                            child: OutlinedButton.icon(
-                                              onPressed: () => _handleUpload(
-                                                  patient.id.toString()),
-                                              icon: _buildCloudIcon(),
-                                              label: Text(
-                                                'Upload',
-                                                style: TextStyle(fontSize: 11),
-                                              ),
-                                              style: OutlinedButton.styleFrom(
-                                                padding: EdgeInsets.symmetric(
-                                                    horizontal: 8, vertical: 4),
-                                                minimumSize: Size(0, 32),
-                                                side: BorderSide(
-                                                    color: colorScheme.primary),
-                                              ),
+                                            child: Text(
+                                              study.modality ?? 'N/A',
+                                              style: TextStyle(fontSize: 12),
+                                            ),
+                                          ),
+                                          Expanded(
+                                            flex: 2,
+                                            child: Text(
+                                              study.studyDate != null
+                                                  ? DateFormat(
+                                                      'dd/MM/yyyy',
+                                                    ).format(
+                                                      DateTime.parse(
+                                                        study.studyDate!,
+                                                      ),
+                                                    )
+                                                  : 'N/A',
+                                              style: TextStyle(fontSize: 12),
                                             ),
                                           ),
                                         ],
@@ -583,18 +665,4 @@ class _PasienScreenState extends State<PasienScreen> {
       ),
     );
   }
-}
-
-class Patient {
-  final int id;
-  final String name;
-  final String createdAt;
-  final String deletedAt;
-
-  Patient({
-    required this.id,
-    required this.name,
-    required this.createdAt,
-    required this.deletedAt,
-  });
 }

@@ -46,6 +46,9 @@ class _LoginScreenState extends State<LoginScreen> {
           final loginResponse = LoginResponse.fromJson(response.data);
           await Auth.saveToken(loginResponse.token);
           await Auth.saveUserid(loginResponse.user.id);
+          print(
+            'Login: Token saved successfully (${loginResponse.token.length} chars)',
+          ); // Debug logging
 
           if (mounted) {
             Navigator.pushReplacement(
@@ -72,10 +75,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(errorMessage),
-              backgroundColor: Colors.red,
-            ),
+            SnackBar(content: Text(errorMessage), backgroundColor: Colors.red),
           );
         }
       } catch (e) {
@@ -146,16 +146,16 @@ class _LoginScreenState extends State<LoginScreen> {
                   Text(
                     'Selamat Datang',
                     style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: colorScheme.onSurface,
-                        ),
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.onSurface,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'Masuk ke akun Telepacs Anda',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: 40),
 
@@ -314,9 +314,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: Text(
                         'Lupa Password?',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: colorScheme.primary,
-                              fontWeight: FontWeight.w600,
-                            ),
+                          color: colorScheme.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
@@ -334,10 +334,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Text(
                           'atau',
-                          style:
-                              Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: colorScheme.onSurfaceVariant,
-                                  ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: colorScheme.onSurfaceVariant),
                         ),
                       ),
                       Expanded(
@@ -356,23 +354,21 @@ class _LoginScreenState extends State<LoginScreen> {
                       Text(
                         'Belum punya akun? ',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
+                          color: colorScheme.onSurfaceVariant,
+                        ),
                       ),
                       TextButton(
                         onPressed: () {
                           // TODO: Navigate to sign up screen
                         },
-                        style: TextButton.styleFrom(
-                          padding: EdgeInsets.zero,
-                        ),
+                        style: TextButton.styleFrom(padding: EdgeInsets.zero),
                         child: Text(
                           'Daftar di sini',
-                          style:
-                              Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                    color: colorScheme.primary,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: colorScheme.primary,
+                                fontWeight: FontWeight.bold,
+                              ),
                         ),
                       ),
                     ],

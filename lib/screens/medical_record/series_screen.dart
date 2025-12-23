@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:telepacs/model/series_model.dart';
+import 'package:telepacs/util/api_service.dart';
 
 class SeriesScreen extends StatefulWidget {
   const SeriesScreen({super.key});
@@ -11,108 +13,19 @@ class _SeriesScreenState extends State<SeriesScreen> {
   final _searchController = TextEditingController();
   bool _isFilterActive = false;
   String _selectedStatus = 'All'; // All, Available, Unavailable
-  String _selectedStudy = 'All'; // All, CT, MRI, X-ray, etc.
+  String _selectedModality = 'All'; // All, CT, MRI, X-ray, etc.
+  bool _isLoading = true;
+  String? _errorMessage;
 
-  // Sample series data
-  final List<Series> _allSeries = [
-    // P001 - John Doe
-    Series(
-      id: 1,
-      noPasien: 'P001',
-      namaPasien: 'John Doe',
-      study: 'CT Thorax',
-      series: 'Scout View',
-      status: 'Available',
-    ),
-    Series(
-      id: 2,
-      noPasien: 'P001',
-      namaPasien: 'John Doe',
-      study: 'CT Thorax',
-      series: 'Axel Brain',
-      status: 'Unavailable',
-    ),
-
-    // P002 - Jane Smith
-    Series(
-      id: 3,
-      noPasien: 'P002',
-      namaPasien: 'Jane Smith',
-      study: 'MRI Brain',
-      series: 'T1 Weighted',
-      status: 'Unavailable',
-    ),
-    Series(
-      id: 4,
-      noPasien: 'P002',
-      namaPasien: 'Jane Smith',
-      study: 'MRI Brain',
-      series: 'T2 Weighted',
-      status: 'Available',
-    ),
-
-    // P003 - Robert Johnson
-    Series(
-      id: 5,
-      noPasien: 'P003',
-      namaPasien: 'Robert Johnson',
-      study: 'CT Abdomen',
-      series: 'Scout View',
-      status: 'Available',
-    ),
-    Series(
-      id: 6,
-      noPasien: 'P003',
-      namaPasien: 'Robert Johnson',
-      study: 'CT Abdomen',
-      series: 'Axial View',
-      status: 'Available',
-    ),
-
-    // P004 - Emily Davis
-    Series(
-      id: 7,
-      noPasien: 'P004',
-      namaPasien: 'Emily Davis',
-      study: 'X-ray Chest',
-      series: 'AP View',
-      status: 'Unavailable',
-    ),
-    Series(
-      id: 8,
-      noPasien: 'P004',
-      namaPasien: 'Emily Davis',
-      study: 'X-ray Chest',
-      series: 'Lateral View',
-      status: 'Available',
-    ),
-
-    // P005 - Michael Wilson
-    Series(
-      id: 9,
-      noPasien: 'P005',
-      namaPasien: 'Michael Wilson',
-      study: 'Ultrasound Abdomen',
-      series: 'Transverse',
-      status: 'Available',
-    ),
-    Series(
-      id: 10,
-      noPasien: 'P005',
-      namaPasien: 'Michael Wilson',
-      study: 'Ultrasound Abdomen',
-      series: 'Longitudinal',
-      status: 'Available',
-    ),
-  ];
-
-  List<Series> _filteredSeries = [];
+  List<SeriesModel> _allSeries = [];
+  List<SeriesModel> _filteredSeries = [];
 
   @override
   void initState() {
     super.initState();
     _filteredSeries = _allSeries;
     _searchController.addListener(_filterSeries);
+    _fetchSeries();
   }
 
   @override
@@ -121,26 +34,51 @@ class _SeriesScreenState extends State<SeriesScreen> {
     super.dispose();
   }
 
+  Future<void> _fetchSeries() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final response = await ApiService.getSeries();
+      if (response.statusCode == 200) {
+        final data = response.data['data'] as List;
+        _allSeries = data.map((item) => SeriesModel.fromJson(item)).toList();
+        _filterSeries();
+      } else {
+        _errorMessage = 'Failed to load series';
+      }
+    } catch (e) {
+      _errorMessage = 'Error: $e';
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+
   void _filterSeries() {
     setState(() {
       _filteredSeries = _allSeries.where((series) {
-        final matchesSearch = series.study
-                .toLowerCase()
-                .contains(_searchController.text.toLowerCase()) ||
-            series.series
-                .toLowerCase()
-                .contains(_searchController.text.toLowerCase()) ||
-            series.noPasien
-                .toLowerCase()
-                .contains(_searchController.text.toLowerCase()) ||
-            series.namaPasien
-                .toLowerCase()
-                .contains(_searchController.text.toLowerCase());
+        final matchesSearch =
+            (series.seriesDescription ?? '').toLowerCase().contains(
+              _searchController.text.toLowerCase(),
+            ) ||
+            (series.modality ?? '').toLowerCase().contains(
+              _searchController.text.toLowerCase(),
+            ) ||
+            (series.study?.studyDescription ?? '').toLowerCase().contains(
+              _searchController.text.toLowerCase(),
+            );
         final matchesStatus =
-            _selectedStatus == 'All' || series.status == _selectedStatus;
-        final matchesStudy =
-            _selectedStudy == 'All' || series.study.contains(_selectedStudy);
-        return matchesSearch && matchesStatus && matchesStudy;
+            _selectedStatus == 'All' ||
+            (_selectedStatus == 'Available' && series.isMultiframe == 0) ||
+            (_selectedStatus == 'Unavailable' && series.isMultiframe == 1);
+        final matchesModality =
+            _selectedModality == 'All' ||
+            (series.modality ?? '').contains(_selectedModality);
+        return matchesSearch && matchesStatus && matchesModality;
       }).toList();
     });
   }
@@ -149,7 +87,7 @@ class _SeriesScreenState extends State<SeriesScreen> {
     setState(() {
       _searchController.clear();
       _selectedStatus = 'All';
-      _selectedStudy = 'All';
+      _selectedModality = 'All';
       _isFilterActive = false;
       _filteredSeries = _allSeries;
     });
@@ -160,15 +98,17 @@ class _SeriesScreenState extends State<SeriesScreen> {
       context: context,
       builder: (BuildContext context) {
         String? tempStatus = _selectedStatus;
-        String? tempStudy = _selectedStudy;
+        String? tempModality = _selectedModality;
 
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
               title: Row(
                 children: [
-                  Icon(Icons.filter_list,
-                      color: Theme.of(context).colorScheme.primary),
+                  Icon(
+                    Icons.filter_list,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                   const SizedBox(width: 8),
                   Text('Filter Series'),
                 ],
@@ -177,33 +117,43 @@ class _SeriesScreenState extends State<SeriesScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Status:',
-                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                  Text(
+                    'Status:',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
                   const SizedBox(height: 8),
                   DropdownButton<String>(
                     value: tempStatus,
                     isExpanded: true,
                     items: ['All', 'Available', 'Unavailable'].map((status) {
                       return DropdownMenuItem(
-                          value: status, child: Text(status));
+                        value: status,
+                        child: Text(status),
+                      );
                     }).toList(),
                     onChanged: (value) {
                       setDialogState(() => tempStatus = value);
                     },
                   ),
                   const SizedBox(height: 16),
-                  Text('Study Type:',
-                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                  Text(
+                    'Modality:',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
                   const SizedBox(height: 8),
                   DropdownButton<String>(
-                    value: tempStudy,
+                    value: tempModality,
                     isExpanded: true,
-                    items: ['All', 'CT', 'MRI', 'X-ray', 'Ultrasound']
-                        .map((study) {
-                      return DropdownMenuItem(value: study, child: Text(study));
+                    items: ['All', 'CT', 'MRI', 'XR', 'US', 'NM', 'PT'].map((
+                      modality,
+                    ) {
+                      return DropdownMenuItem(
+                        value: modality,
+                        child: Text(modality),
+                      );
                     }).toList(),
                     onChanged: (value) {
-                      setDialogState(() => tempStudy = value);
+                      setDialogState(() => tempModality = value);
                     },
                   ),
                 ],
@@ -217,7 +167,7 @@ class _SeriesScreenState extends State<SeriesScreen> {
                   onPressed: () {
                     setState(() {
                       _selectedStatus = tempStatus ?? 'All';
-                      _selectedStudy = tempStudy ?? 'All';
+                      _selectedModality = tempModality ?? 'All';
                     });
                     _filterSeries();
                     Navigator.of(context).pop();
@@ -232,25 +182,9 @@ class _SeriesScreenState extends State<SeriesScreen> {
     );
   }
 
-  void _handleSeriesAction(String seriesId) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Aksi untuk series $seriesId'),
-        backgroundColor: Colors.blue,
-        action: SnackBarAction(
-          label: 'Tutup',
-          textColor: Colors.white,
-          onPressed: () {
-            ScaffoldMessenger.of(context).hideCurrentSnackBar();
-          },
-        ),
-      ),
-    );
-  }
-
-  Widget _buildStatusBadge(String status) {
+  Widget _buildStatusBadge(int? isMultiframe) {
     final colorScheme = Theme.of(context).colorScheme;
-    final isAvailable = status == 'Available';
+    final isAvailable = isMultiframe == 0;
 
     return Flexible(
       child: Container(
@@ -258,8 +192,8 @@ class _SeriesScreenState extends State<SeriesScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         decoration: BoxDecoration(
           color: isAvailable
-              ? Colors.green.withOpacity(0.1)
-              : Colors.red.withOpacity(0.1),
+              ? Colors.green.withValues(alpha: 0.1)
+              : Colors.red.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: isAvailable ? Colors.green : Colors.red,
@@ -277,7 +211,7 @@ class _SeriesScreenState extends State<SeriesScreen> {
             const SizedBox(width: 2),
             Flexible(
               child: Text(
-                status,
+                isAvailable ? 'Available' : 'Unavailable',
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: isAvailable ? Colors.green : Colors.red,
@@ -292,20 +226,23 @@ class _SeriesScreenState extends State<SeriesScreen> {
     );
   }
 
-  Widget _buildStudyIcon(String study) {
+  Widget _buildModalityIcon(String? modality) {
     IconData iconData;
     Color iconColor;
 
-    if (study.contains('CT')) {
+    if (modality == null) {
+      iconData = Icons.image;
+      iconColor = Colors.grey;
+    } else if (modality.contains('CT')) {
       iconData = Icons.scanner;
       iconColor = Colors.blue;
-    } else if (study.contains('MRI')) {
+    } else if (modality.contains('MRI') || modality.contains('MR')) {
       iconData = Icons.psychology;
       iconColor = Colors.purple;
-    } else if (study.contains('X-ray')) {
+    } else if (modality.contains('XR') || modality.contains('X-ray')) {
       iconData = Icons.broken_image;
       iconColor = Colors.orange;
-    } else if (study.contains('Ultrasound')) {
+    } else if (modality.contains('US')) {
       iconData = Icons.waves;
       iconColor = Colors.teal;
     } else {
@@ -317,14 +254,10 @@ class _SeriesScreenState extends State<SeriesScreen> {
       width: 24,
       height: 24,
       decoration: BoxDecoration(
-        color: iconColor.withOpacity(0.1),
+        color: iconColor.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(6),
       ),
-      child: Icon(
-        iconData,
-        size: 14,
-        color: iconColor,
-      ),
+      child: Icon(iconData, size: 14, color: iconColor),
     );
   }
 
@@ -340,7 +273,7 @@ class _SeriesScreenState extends State<SeriesScreen> {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                colorScheme.primary.withOpacity(0.1),
+                colorScheme.primary.withValues(alpha: 0.1),
                 colorScheme.surface,
               ],
             ),
@@ -366,7 +299,7 @@ class _SeriesScreenState extends State<SeriesScreen> {
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: colorScheme.primary.withOpacity(0.3),
+                          color: colorScheme.primary.withValues(alpha: 0.3),
                           blurRadius: 15,
                           offset: const Offset(0, 5),
                         ),
@@ -383,23 +316,23 @@ class _SeriesScreenState extends State<SeriesScreen> {
                   Text(
                     'Data Series',
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: colorScheme.onSurface,
-                        ),
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.onSurface,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'Kelola data series dan studi medis',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: 32),
 
                   // Search and Filter Section
                   Card(
                     elevation: 4,
-                    shadowColor: colorScheme.shadow.withOpacity(0.1),
+                    shadowColor: colorScheme.shadow.withValues(alpha: 0.1),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -432,13 +365,16 @@ class _SeriesScreenState extends State<SeriesScreen> {
                               fillColor: colorScheme.surfaceContainer,
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
-                                borderSide:
-                                    BorderSide(color: colorScheme.outline),
+                                borderSide: BorderSide(
+                                  color: colorScheme.outline,
+                                ),
                               ),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
                                 borderSide: BorderSide(
-                                  color: colorScheme.outline.withOpacity(0.5),
+                                  color: colorScheme.outline.withValues(
+                                    alpha: 0.5,
+                                  ),
                                 ),
                               ),
                               focusedBorder: OutlineInputBorder(
@@ -464,7 +400,8 @@ class _SeriesScreenState extends State<SeriesScreen> {
                                     backgroundColor: colorScheme.primary,
                                     foregroundColor: colorScheme.onPrimary,
                                     padding: const EdgeInsets.symmetric(
-                                        vertical: 12),
+                                      vertical: 12,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -476,7 +413,8 @@ class _SeriesScreenState extends State<SeriesScreen> {
                                   label: const Text('Reset'),
                                   style: OutlinedButton.styleFrom(
                                     padding: const EdgeInsets.symmetric(
-                                        vertical: 12),
+                                      vertical: 12,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -491,7 +429,7 @@ class _SeriesScreenState extends State<SeriesScreen> {
                   // Series Table
                   Card(
                     elevation: 4,
-                    shadowColor: colorScheme.shadow.withOpacity(0.1),
+                    shadowColor: colorScheme.shadow.withValues(alpha: 0.1),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -501,8 +439,9 @@ class _SeriesScreenState extends State<SeriesScreen> {
                         Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color:
-                                colorScheme.primaryContainer.withOpacity(0.3),
+                            color: colorScheme.primaryContainer.withValues(
+                              alpha: 0.3,
+                            ),
                             borderRadius: const BorderRadius.only(
                               topLeft: Radius.circular(16),
                               topRight: Radius.circular(16),
@@ -511,35 +450,55 @@ class _SeriesScreenState extends State<SeriesScreen> {
                           child: const Row(
                             children: [
                               Expanded(
-                                  flex: 2,
-                                  child: Text('No',
-                                      style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 11))),
+                                flex: 2,
+                                child: Text(
+                                  'No',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ),
                               Expanded(
-                                  flex: 3,
-                                  child: Text('Nama',
-                                      style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 11))),
+                                flex: 3,
+                                child: Text(
+                                  'Study',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ),
                               Expanded(
-                                  flex: 3,
-                                  child: Text('Study',
-                                      style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 11))),
+                                flex: 3,
+                                child: Text(
+                                  'Series',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ),
                               Expanded(
-                                  flex: 3,
-                                  child: Text('Series',
-                                      style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 11))),
+                                flex: 2,
+                                child: Text(
+                                  'Modality',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ),
                               Expanded(
-                                  flex: 2,
-                                  child: Text('Status',
-                                      style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 11))),
+                                flex: 2,
+                                child: Text(
+                                  'Status',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -547,7 +506,29 @@ class _SeriesScreenState extends State<SeriesScreen> {
                         // Table Content
                         Container(
                           height: 400,
-                          child: _filteredSeries.isEmpty
+                          child: _isLoading
+                              ? Center(child: CircularProgressIndicator())
+                              : _errorMessage != null
+                              ? Center(
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.error,
+                                        size: 48,
+                                        color: colorScheme.error,
+                                      ),
+                                      SizedBox(height: 8),
+                                      Text(
+                                        _errorMessage!,
+                                        style: TextStyle(
+                                          color: colorScheme.error,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                )
+                              : _filteredSeries.isEmpty
                               ? Center(
                                   child: Column(
                                     mainAxisAlignment: MainAxisAlignment.center,
@@ -555,15 +536,16 @@ class _SeriesScreenState extends State<SeriesScreen> {
                                       Icon(
                                         Icons.search_off,
                                         size: 48,
-                                        color: colorScheme.onSurface
-                                            .withOpacity(0.5),
+                                        color: colorScheme.onSurface.withValues(
+                                          alpha: 0.5,
+                                        ),
                                       ),
                                       const SizedBox(height: 8),
                                       Text(
                                         'Tidak ada data series ditemukan',
                                         style: TextStyle(
                                           color: colorScheme.onSurface
-                                              .withOpacity(0.7),
+                                              .withValues(alpha: 0.7),
                                           fontSize: 14,
                                         ),
                                       ),
@@ -576,39 +558,62 @@ class _SeriesScreenState extends State<SeriesScreen> {
                                     final series = _filteredSeries[index];
                                     return Container(
                                       padding: const EdgeInsets.symmetric(
-                                          horizontal: 16, vertical: 12),
+                                        horizontal: 16,
+                                        vertical: 12,
+                                      ),
                                       decoration: BoxDecoration(
                                         border: Border(
                                           bottom: BorderSide(
                                             color: colorScheme.outline
-                                                .withOpacity(0.2),
+                                                .withValues(alpha: 0.2),
                                           ),
                                         ),
                                       ),
                                       child: Row(
                                         children: [
                                           Expanded(
-                                              flex: 2,
-                                              child: Text(series.noPasien,
-                                                  style: const TextStyle(
-                                                      fontSize: 12))),
-                                          Expanded(
-                                              flex: 3,
-                                              child: Text(series.namaPasien,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  maxLines: 1,
-                                                  style: const TextStyle(
-                                                      fontSize: 12))),
+                                            flex: 2,
+                                            child: Text(
+                                              '${index + 1}',
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                          ),
                                           Expanded(
                                             flex: 3,
+                                            child: Text(
+                                              series.study?.studyDescription ??
+                                                  'N/A',
+                                              overflow: TextOverflow.ellipsis,
+                                              maxLines: 1,
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                          ),
+                                          Expanded(
+                                            flex: 3,
+                                            child: Text(
+                                              series.seriesDescription ?? 'N/A',
+                                              overflow: TextOverflow.ellipsis,
+                                              maxLines: 1,
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                          ),
+                                          Expanded(
+                                            flex: 2,
                                             child: Row(
                                               children: [
-                                                _buildStudyIcon(series.study),
-                                                const SizedBox(width: 6),
+                                                _buildModalityIcon(
+                                                  series.modality,
+                                                ),
+                                                SizedBox(width: 6),
                                                 Expanded(
                                                   child: Text(
-                                                    series.study,
+                                                    series.modality ?? 'N/A',
                                                     overflow:
                                                         TextOverflow.ellipsis,
                                                     maxLines: 1,
@@ -623,17 +628,10 @@ class _SeriesScreenState extends State<SeriesScreen> {
                                             ),
                                           ),
                                           Expanded(
-                                              flex: 3,
-                                              child: Text(series.series,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  maxLines: 1,
-                                                  style: const TextStyle(
-                                                      fontSize: 12))),
-                                          Expanded(
                                             flex: 2,
                                             child: _buildStatusBadge(
-                                                series.status),
+                                              series.isMultiframe,
+                                            ),
                                           ),
                                         ],
                                       ),
@@ -653,22 +651,4 @@ class _SeriesScreenState extends State<SeriesScreen> {
       ),
     );
   }
-}
-
-class Series {
-  final int id;
-  final String noPasien;
-  final String namaPasien;
-  final String study;
-  final String series;
-  final String status;
-
-  Series({
-    required this.id,
-    required this.noPasien,
-    required this.namaPasien,
-    required this.study,
-    required this.series,
-    required this.status,
-  });
 }

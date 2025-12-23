@@ -1,0 +1,174 @@
+{
+    "api": "/api/studies",
+    "current_page": 1,
+    "data": [
+        {
+            "id": 1,
+            "patient_id": 1,
+            "study_instance_uid": "1.2.840.072071.0796.3166.8776.8960.5427",
+            "study_id": "STUDY209",
+            "accession_number": "ACC082460",
+            "study_description": "Chest X-ray",
+            "modality": "US",
+            "study_date": "2024-10-21",
+            "study_time": "20:39:16",
+            "referring_physician_name": "Shaniya Mitchell, MD",
+            "institution_name": "University Hospital",
+            "performing_physician_name": "Pablo Witting IV, MD",
+            "source": "api",
+            "uploaded_by": {
+                "id": 1,
+                "name": "Admin"
+            },
+            "retention_until": "2035-05-08 08:49:36",
+            "retention_status": "archived",
+            "created_at": "2025-12-22T22:08:28.000000Z",
+            "updated_at": "2025-12-22T22:08:28.000000Z",
+            "deleted_at": null,
+            "patient": {
+                "id": 1,
+                "user_id": 2,
+                "patient_id": "PATIENT_815655",
+                "name_dicom": "Mr. Eliseo Hand Sr.",
+                "other_patient_ids": "ALT524",
+                "other_patient_names": "Jesse Considine",
+                "address": "95145 Alexa Valleys\nNorth Tremainetown, NC 69517-3967",
+                "birth_date": "1957-11-14",
+                "gender": "O",
+                "patient_comments": "Autem vero blanditiis maiores a ullam eaque.",
+                "fhir_patient_id": "urn:uuid:1c470534-f4d6-3f66-9b75-40260af32ec7",
+                "created_by": 1,
+                "updated_by": 1,
+                "created_at": "2025-12-22T22:08:28.000000Z",
+                "updated_at": "2025-12-22T22:08:28.000000Z",
+                "deleted_at": null,
+                "user": {
+                    "id": 2,
+                    "name": "Hayley Anderson"
+                }
+            }
+        },
+        {
+            "id": 2,
+            "patient_id": 1,
+            "study_instance_uid": "1.2.840.076639.4056.9086.4636.1886.6973",
+            "study_id": "STUDY841",
+            "accession_number": "ACC967145",
+            "study_description": "Chest X-ray",
+            "modality": "PT",
+            "study_date": "2025-09-19",
+            "study_time": "01:37:40",
+            "referring_physician_name": "Dr. Roel Dare II, MD",
+            "institution_name": "Community Hospital",
+            "performing_physician_name": "Roxane Williamson, MD",
+            "source": "manual",
+            "uploaded_by": {
+                "id": 1,
+                "name": "Admin"
+            },
+            "retention_until": "2034-02-05 07:10:26",
+            "retention_status": "archived",
+            "created_at": "2025-12-22T22:08:28.000000Z",
+            "updated_at": "2025-12-22T22:08:28.000000Z",
+            "deleted_at": null,
+            "patient": {
+                "id": 1,
+                "user_id": 2,
+                "patient_id": "PATIENT_815655",
+                "name_dicom": "Mr. Eliseo Hand Sr.",
+                "other_patient_ids": "ALT524",
+                "other_patient_names": "Jesse Considine",
+                "address": "95145 Alexa Valleys\nNorth Tremainetown, NC 69517-3967",
+                "birth_date": "1957-11-14",
+                "gender": "O",
+                "patient_comments": "Autem vero blanditiis maiores a ullam eaque.",
+                "fhir_patient_id": "urn:uuid:1c470534-f4d6-3f66-9b75-40260af32ec7",
+                "created_by": 1,
+                "updated_by": 1,
+                "created_at": "2025-12-22T22:08:28.000000Z",
+                "updated_at": "2025-12-22T22:08:28.000000Z",
+                "deleted_at": null,
+                "user": {
+                    "id": 2,
+                    "name": "Hayley Anderson"
+                }
+            }
+        },
+        {
+            "id": 3,
+            "patient_id": 1,
+            "study_instance_uid": "1.2.840.694471.7965.1117.1319.2460.2346",
+            "study_id": "STUDY068",
+            "accession_number": "ACC273654",
+            "study_description": "Abdominal CT",
+            "modality": "MRI",
+            "study_date": "2025-11-06",
+            "study_time": "07:42:48",
+            "referring_physician_name": "Dr. Michelle Russel, MD",
+            "institution_name": "University Hospital",
+            "performing_physician_name": "Edmond Cummerata, MD",
+            "source": "listener",
+            "uploaded_by": {
+                "id": 1,
+                "name": "Admin"
+            },
+            "retention_until": "2033-09-08 05:53:22",
+            "retention_status": "archived",
+            "created_at": "2025-12-22T22:08:28.000000Z",
+            "updated_at": "2025-12-22T22:08:28.000000Z",
+            "deleted_at": null,
+            "patient": {
+                "id": 1,
+                "user_id": 2,
+                "patient_id": "PATIENT_815655",
+                "name_dicom": "Mr. Eliseo Hand Sr.",
+                "other_patient_ids": "ALT524",
+                "other_patient_names": "Jesse Considine",
+                "address": "95145 Alexa Valleys\nNorth Tremainetown, NC 69517-3967",
+                "birth_date": "1957-11-14",
+                "gender": "O",
+                "patient_comments": "Autem vero blanditiis maiores a ullam eaque.",
+                "fhir_patient_id": "urn:uuid:1c470534-f4d6-3f66-9b75-40260af32ec7",
+                "created_by": 1,
+                "updated_by": 1,
+                "created_at": "2025-12-22T22:08:28.000000Z",
+                "updated_at": "2025-12-22T22:08:28.000000Z",
+                "deleted_at": null,
+                "user": {
+                    "id": 2,
+                    "name": "Hayley Anderson"
+                }
+            }
+        }
+    ],
+    "first_page_url": "http://063adfde19f6.ngrok-free.app/api/studies?page=1",
+    "from": 1,
+    "last_page": 1,
+    "last_page_url": "http://063adfde19f6.ngrok-free.app/api/studies?page=1",
+    "links": [
+        {
+            "url": null,
+            "label": "&laquo; Previous",
+            "page": null,
+            "active": false
+        },
+        {
+            "url": "http://063adfde19f6.ngrok-free.app/api/studies?page=1",
+            "label": "1",
+            "page": 1,
+            "active": true
+        },
+        {
+            "url": null,
+            "label": "Next &raquo;",
+            "page": null,
+            "active": false
+        }
+    ],
+    "next_page_url": null,
+    "path": "http://063adfde19f6.ngrok-free.app/api/studies",
+    "per_page": 20,
+    "prev_page_url": null,
+    "to": 3,
+    "total": 3
+}

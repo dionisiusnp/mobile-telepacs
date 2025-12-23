@@ -1,88 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:telepacs/model/instances_model.dart';
+import 'package:telepacs/util/api_service.dart';
 
-class StudiScreen extends StatefulWidget {
-  const StudiScreen({super.key});
+class InstancesScreen extends StatefulWidget {
+  const InstancesScreen({super.key});
 
   @override
-  State<StudiScreen> createState() => _StudiScreenState();
+  State<InstancesScreen> createState() => _InstancesScreenState();
 }
 
-class _StudiScreenState extends State<StudiScreen> {
+class _InstancesScreenState extends State<InstancesScreen> {
   final _searchController = TextEditingController();
   String _selectedStatus = 'All'; // All, Available, Unavailable
-  String _selectedStudyType = 'All'; // All, CT, MRI, X-ray, Ultrasound
+  String _selectedModality = 'All'; // All, CT, MRI, X-ray, Ultrasound
+  bool _isLoading = true;
+  String? _errorMessage;
 
-  // Sample study data
-  final List<Study> _allStudies = [
-    Study(
-      id: 1,
-      pasien: 'John Doe',
-      studi: 'CT Thorax',
-      status: 'Available',
-    ),
-    Study(
-      id: 2,
-      pasien: 'Jane Smith',
-      studi: 'MRI Brain',
-      status: 'Unavailable',
-    ),
-    Study(
-      id: 3,
-      pasien: 'Robert Johnson',
-      studi: 'X-ray Chest',
-      status: 'Available',
-    ),
-    Study(
-      id: 4,
-      pasien: 'Emily Davis',
-      studi: 'Ultrasound Abdomen',
-      status: 'Available',
-    ),
-    Study(
-      id: 5,
-      pasien: 'Michael Wilson',
-      studi: 'CT Abdomen',
-      status: 'Unavailable',
-    ),
-    Study(
-      id: 6,
-      pasien: 'Sarah Anderson',
-      studi: 'MRI Spine',
-      status: 'Available',
-    ),
-    Study(
-      id: 7,
-      pasien: 'David Martinez',
-      studi: 'X-ray Skull',
-      status: 'Available',
-    ),
-    Study(
-      id: 8,
-      pasien: 'Lisa Martinez',
-      studi: 'CT Head',
-      status: 'Available',
-    ),
-    Study(
-      id: 9,
-      pasien: 'James Taylor',
-      studi: 'Ultrasound Cardiac',
-      status: 'Available',
-    ),
-    Study(
-      id: 10,
-      pasien: 'Jennifer White',
-      studi: 'MRI Joint',
-      status: 'Unavailable',
-    ),
-  ];
-
-  List<Study> _filteredStudies = [];
+  List<InstancesModel> _allInstances = [];
+  List<InstancesModel> _filteredInstances = [];
 
   @override
   void initState() {
     super.initState();
-    _filteredStudies = _allStudies;
-    _searchController.addListener(_filterStudies);
+    _filteredInstances = _allInstances;
+    _searchController.addListener(_filterInstances);
+    _fetchInstances();
   }
 
   @override
@@ -91,20 +33,55 @@ class _StudiScreenState extends State<StudiScreen> {
     super.dispose();
   }
 
-  void _filterStudies() {
+  Future<void> _fetchInstances() async {
     setState(() {
-      _filteredStudies = _allStudies.where((study) {
-        final matchesSearch = study.studi
-                .toLowerCase()
-                .contains(_searchController.text.toLowerCase()) ||
-            study.pasien
-                .toLowerCase()
-                .contains(_searchController.text.toLowerCase());
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final response = await ApiService.getInstances();
+      if (response.statusCode == 200) {
+        final data = response.data['data'] as List;
+        _allInstances = data
+            .map((item) => InstancesModel.fromJson(item))
+            .toList();
+        _filterInstances();
+      } else {
+        _errorMessage = 'Failed to load instances';
+      }
+    } catch (e) {
+      _errorMessage = 'Error: $e';
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+
+  void _filterInstances() {
+    setState(() {
+      _filteredInstances = _allInstances.where((instance) {
+        final matchesSearch =
+            (instance.sopInstanceUid ?? '').toLowerCase().contains(
+              _searchController.text.toLowerCase(),
+            ) ||
+            (instance.series?.seriesDescription ?? '').toLowerCase().contains(
+              _searchController.text.toLowerCase(),
+            ) ||
+            (instance.imageType ?? '').toLowerCase().contains(
+              _searchController.text.toLowerCase(),
+            );
         final matchesStatus =
-            _selectedStatus == 'All' || study.status == _selectedStatus;
-        final matchesStudyType = _selectedStudyType == 'All' ||
-            study.studi.contains(_selectedStudyType);
-        return matchesSearch && matchesStatus && matchesStudyType;
+            _selectedStatus == 'All' ||
+            (_selectedStatus == 'Available' && instance.converted == 1) ||
+            (_selectedStatus == 'Unavailable' && instance.converted == 0);
+        final matchesModality =
+            _selectedModality == 'All' ||
+            (instance.series?.seriesDescription ?? '').toLowerCase().contains(
+              _selectedModality.toLowerCase(),
+            );
+        return matchesSearch && matchesStatus && matchesModality;
       }).toList();
     });
   }
@@ -113,8 +90,8 @@ class _StudiScreenState extends State<StudiScreen> {
     setState(() {
       _searchController.clear();
       _selectedStatus = 'All';
-      _selectedStudyType = 'All';
-      _filteredStudies = _allStudies;
+      _selectedModality = 'All';
+      _filteredInstances = _allInstances;
     });
   }
 
@@ -123,50 +100,71 @@ class _StudiScreenState extends State<StudiScreen> {
       context: context,
       builder: (BuildContext context) {
         String? tempStatus = _selectedStatus;
-        String? tempStudyType = _selectedStudyType;
+        String? tempModality = _selectedModality;
 
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
               title: Row(
                 children: [
-                  Icon(Icons.filter_list,
-                      color: Theme.of(context).colorScheme.primary),
+                  Icon(
+                    Icons.filter_list,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                   const SizedBox(width: 8),
-                  const Text('Filter Studi'),
+                  const Text('Filter Instances'),
                 ],
               ),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Status:',
-                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                  Text(
+                    'Status:',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
                   const SizedBox(height: 8),
                   DropdownButton<String>(
                     value: tempStatus,
                     isExpanded: true,
                     items: ['All', 'Available', 'Unavailable'].map((status) {
                       return DropdownMenuItem(
-                          value: status, child: Text(status));
+                        value: status,
+                        child: Text(status),
+                      );
                     }).toList(),
                     onChanged: (value) {
                       setDialogState(() => tempStatus = value);
                     },
                   ),
                   const SizedBox(height: 16),
-                  Text('Study Type:',
-                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                  Text(
+                    'Series Type:',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
                   const SizedBox(height: 8),
                   DropdownButton<String>(
-                    value: tempStudyType,
+                    value: tempModality,
                     isExpanded: true,
-                    items: ['All', 'CT', 'MRI', 'X-ray', 'Ultrasound']
-                        .map((study) {
-                      return DropdownMenuItem(value: study, child: Text(study));
-                    }).toList(),
+                    items:
+                        [
+                          'All',
+                          'CT',
+                          'MRI',
+                          'X-ray',
+                          'Ultrasound',
+                          'Scout',
+                          'Axial',
+                          'T1',
+                          'T2',
+                        ].map((type) {
+                          return DropdownMenuItem(
+                            value: type,
+                            child: Text(type),
+                          );
+                        }).toList(),
                     onChanged: (value) {
-                      setDialogState(() => tempStudyType = value);
+                      setDialogState(() => tempModality = value);
                     },
                   ),
                 ],
@@ -180,9 +178,9 @@ class _StudiScreenState extends State<StudiScreen> {
                   onPressed: () {
                     setState(() {
                       _selectedStatus = tempStatus ?? 'All';
-                      _selectedStudyType = tempStudyType ?? 'All';
+                      _selectedModality = tempModality ?? 'All';
                     });
-                    _filterStudies();
+                    _filterInstances();
                     Navigator.of(context).pop();
                   },
                   child: const Text('Terapkan'),
@@ -195,61 +193,72 @@ class _StudiScreenState extends State<StudiScreen> {
     );
   }
 
-  Widget _buildStatusBadge(String status) {
-    final isAvailable = status == 'Available';
+  Widget _buildStatusBadge(int? converted) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final isAvailable = converted == 1;
 
-    return Container(
-      constraints: const BoxConstraints(maxWidth: 80),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: isAvailable
-            ? Colors.green.withValues(alpha: 0.1)
-            : Colors.red.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isAvailable ? Colors.green : Colors.red,
-          width: 1,
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            isAvailable ? Icons.check_circle : Icons.error,
-            size: 14,
+    return Flexible(
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 80),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: isAvailable
+              ? Colors.green.withValues(alpha: 0.1)
+              : Colors.red.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
             color: isAvailable ? Colors.green : Colors.red,
+            width: 1,
           ),
-          const SizedBox(width: 4),
-          Flexible(
-            child: Text(
-              status,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: isAvailable ? Colors.green : Colors.red,
-                fontWeight: FontWeight.w600,
-                fontSize: 10,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              isAvailable ? Icons.check_circle : Icons.error,
+              size: 14,
+              color: isAvailable ? Colors.green : Colors.red,
+            ),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                isAvailable ? 'Converted' : 'Raw',
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: isAvailable ? Colors.green : Colors.red,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 10,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildStudyIcon(String study) {
+  Widget _buildSeriesIcon(String? seriesDescription) {
     IconData iconData;
     Color iconColor;
 
-    if (study.contains('CT')) {
+    if (seriesDescription == null) {
+      iconData = Icons.image;
+      iconColor = Colors.grey;
+    } else if (seriesDescription.toLowerCase().contains('ct') ||
+        seriesDescription.toLowerCase().contains('scout')) {
       iconData = Icons.scanner;
       iconColor = Colors.blue;
-    } else if (study.contains('MRI')) {
-      iconData = Icons.crop_free;
+    } else if (seriesDescription.toLowerCase().contains('mri') ||
+        seriesDescription.toLowerCase().contains('t1') ||
+        seriesDescription.toLowerCase().contains('t2')) {
+      iconData = Icons.psychology;
       iconColor = Colors.purple;
-    } else if (study.contains('X-ray')) {
+    } else if (seriesDescription.toLowerCase().contains('x-ray') ||
+        seriesDescription.toLowerCase().contains('xr')) {
       iconData = Icons.broken_image;
       iconColor = Colors.orange;
-    } else if (study.contains('Ultrasound')) {
+    } else if (seriesDescription.toLowerCase().contains('ultrasound') ||
+        seriesDescription.toLowerCase().contains('us')) {
       iconData = Icons.waves;
       iconColor = Colors.teal;
     } else {
@@ -264,11 +273,7 @@ class _StudiScreenState extends State<StudiScreen> {
         color: iconColor.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(6),
       ),
-      child: Icon(
-        iconData,
-        size: 14,
-        color: iconColor,
-      ),
+      child: Icon(iconData, size: 14, color: iconColor),
     );
   }
 
@@ -317,7 +322,7 @@ class _StudiScreenState extends State<StudiScreen> {
                       ],
                     ),
                     child: Icon(
-                      Icons.medical_information_outlined,
+                      Icons.image_outlined,
                       size: 40,
                       color: colorScheme.onPrimary,
                     ),
@@ -325,18 +330,18 @@ class _StudiScreenState extends State<StudiScreen> {
                   const SizedBox(height: 24),
 
                   Text(
-                    'Data Studi',
+                    'Data Instances',
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: colorScheme.onSurface,
-                        ),
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.onSurface,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Kelola data studi medis pasien',
+                    'Kelola data instance gambar medis',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: 32),
 
@@ -355,7 +360,7 @@ class _StudiScreenState extends State<StudiScreen> {
                           TextField(
                             controller: _searchController,
                             decoration: InputDecoration(
-                              hintText: 'Cari studi...',
+                              hintText: 'Cari instance...',
                               prefixIcon: Icon(
                                 Icons.search,
                                 color: colorScheme.primary,
@@ -368,7 +373,7 @@ class _StudiScreenState extends State<StudiScreen> {
                                       ),
                                       onPressed: () {
                                         _searchController.clear();
-                                        _filterStudies();
+                                        _filterInstances();
                                       },
                                     )
                                   : null,
@@ -376,14 +381,16 @@ class _StudiScreenState extends State<StudiScreen> {
                               fillColor: colorScheme.surfaceContainer,
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
-                                borderSide:
-                                    BorderSide(color: colorScheme.outline),
+                                borderSide: BorderSide(
+                                  color: colorScheme.outline,
+                                ),
                               ),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
                                 borderSide: BorderSide(
-                                  color: colorScheme.outline
-                                      .withValues(alpha: 0.5),
+                                  color: colorScheme.outline.withValues(
+                                    alpha: 0.5,
+                                  ),
                                 ),
                               ),
                               focusedBorder: OutlineInputBorder(
@@ -409,7 +416,8 @@ class _StudiScreenState extends State<StudiScreen> {
                                     backgroundColor: colorScheme.primary,
                                     foregroundColor: colorScheme.onPrimary,
                                     padding: const EdgeInsets.symmetric(
-                                        vertical: 12),
+                                      vertical: 12,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -421,7 +429,8 @@ class _StudiScreenState extends State<StudiScreen> {
                                   label: const Text('Reset'),
                                   style: OutlinedButton.styleFrom(
                                     padding: const EdgeInsets.symmetric(
-                                        vertical: 12),
+                                      vertical: 12,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -433,7 +442,7 @@ class _StudiScreenState extends State<StudiScreen> {
                   ),
                   const SizedBox(height: 24),
 
-                  // Study Table
+                  // Instances Table
                   Card(
                     elevation: 4,
                     shadowColor: colorScheme.shadow.withValues(alpha: 0.1),
@@ -446,8 +455,9 @@ class _StudiScreenState extends State<StudiScreen> {
                         Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: colorScheme.primaryContainer
-                                .withValues(alpha: 0.3),
+                            color: colorScheme.primaryContainer.withValues(
+                              alpha: 0.3,
+                            ),
                             borderRadius: const BorderRadius.only(
                               topLeft: Radius.circular(16),
                               topRight: Radius.circular(16),
@@ -468,7 +478,7 @@ class _StudiScreenState extends State<StudiScreen> {
                               Expanded(
                                 flex: 3,
                                 child: Text(
-                                  'Pasien',
+                                  'SOP UID',
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 11,
@@ -476,9 +486,19 @@ class _StudiScreenState extends State<StudiScreen> {
                                 ),
                               ),
                               Expanded(
-                                flex: 4,
+                                flex: 2,
                                 child: Text(
-                                  'Studi',
+                                  'Series',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                flex: 2,
+                                child: Text(
+                                  'Instance #',
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 11,
@@ -500,9 +520,31 @@ class _StudiScreenState extends State<StudiScreen> {
                         ),
 
                         // Table Content
-                        SizedBox(
-                          height: 300,
-                          child: _filteredStudies.isEmpty
+                        Container(
+                          height: 400,
+                          child: _isLoading
+                              ? Center(child: CircularProgressIndicator())
+                              : _errorMessage != null
+                              ? Center(
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.error,
+                                        size: 48,
+                                        color: colorScheme.error,
+                                      ),
+                                      SizedBox(height: 8),
+                                      Text(
+                                        _errorMessage!,
+                                        style: TextStyle(
+                                          color: colorScheme.error,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                )
+                              : _filteredInstances.isEmpty
                               ? Center(
                                   child: Column(
                                     mainAxisAlignment: MainAxisAlignment.center,
@@ -510,12 +552,13 @@ class _StudiScreenState extends State<StudiScreen> {
                                       Icon(
                                         Icons.search_off,
                                         size: 48,
-                                        color: colorScheme.onSurface
-                                            .withValues(alpha: 0.5),
+                                        color: colorScheme.onSurface.withValues(
+                                          alpha: 0.5,
+                                        ),
                                       ),
                                       const SizedBox(height: 8),
                                       Text(
-                                        'Tidak ada data studi ditemukan',
+                                        'Tidak ada data instance ditemukan',
                                         style: TextStyle(
                                           color: colorScheme.onSurface
                                               .withValues(alpha: 0.7),
@@ -526,12 +569,14 @@ class _StudiScreenState extends State<StudiScreen> {
                                   ),
                                 )
                               : ListView.builder(
-                                  itemCount: _filteredStudies.length,
+                                  itemCount: _filteredInstances.length,
                                   itemBuilder: (context, index) {
-                                    final study = _filteredStudies[index];
+                                    final instance = _filteredInstances[index];
                                     return Container(
                                       padding: const EdgeInsets.symmetric(
-                                          horizontal: 16, vertical: 12),
+                                        horizontal: 16,
+                                        vertical: 12,
+                                      ),
                                       decoration: BoxDecoration(
                                         border: Border(
                                           bottom: BorderSide(
@@ -546,34 +591,45 @@ class _StudiScreenState extends State<StudiScreen> {
                                             flex: 1,
                                             child: Text(
                                               '${index + 1}',
-                                              style:
-                                                  const TextStyle(fontSize: 12),
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                              ),
                                             ),
                                           ),
                                           Expanded(
                                             flex: 3,
                                             child: Text(
-                                              study.pasien,
-                                              style:
-                                                  const TextStyle(fontSize: 12),
+                                              instance.sopInstanceUid ?? 'N/A',
+                                              overflow: TextOverflow.ellipsis,
+                                              maxLines: 1,
+                                              style: const TextStyle(
+                                                fontSize: 10,
+                                              ),
                                             ),
                                           ),
                                           Expanded(
-                                            flex: 4,
+                                            flex: 2,
                                             child: Row(
                                               children: [
-                                                _buildStudyIcon(study.studi),
-                                                const SizedBox(width: 8),
+                                                _buildSeriesIcon(
+                                                  instance
+                                                      .series
+                                                      ?.seriesDescription,
+                                                ),
+                                                SizedBox(width: 4),
                                                 Expanded(
                                                   child: Text(
-                                                    study.studi,
+                                                    instance
+                                                            .series
+                                                            ?.seriesDescription ??
+                                                        'N/A',
                                                     overflow:
                                                         TextOverflow.ellipsis,
                                                     maxLines: 1,
                                                     style: const TextStyle(
                                                       fontWeight:
                                                           FontWeight.w500,
-                                                      fontSize: 12,
+                                                      fontSize: 10,
                                                     ),
                                                   ),
                                                 ),
@@ -582,8 +638,20 @@ class _StudiScreenState extends State<StudiScreen> {
                                           ),
                                           Expanded(
                                             flex: 2,
-                                            child:
-                                                _buildStatusBadge(study.status),
+                                            child: Text(
+                                              instance.instanceNumber
+                                                      ?.toString() ??
+                                                  'N/A',
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                          ),
+                                          Expanded(
+                                            flex: 2,
+                                            child: _buildStatusBadge(
+                                              instance.converted,
+                                            ),
                                           ),
                                         ],
                                       ),
@@ -603,18 +671,4 @@ class _StudiScreenState extends State<StudiScreen> {
       ),
     );
   }
-}
-
-class Study {
-  final int id;
-  final String pasien;
-  final String studi;
-  final String status;
-
-  Study({
-    required this.id,
-    required this.pasien,
-    required this.studi,
-    required this.status,
-  });
 }

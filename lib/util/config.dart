@@ -5,5 +5,5 @@ class Config {
 
   Config._internal();
 
-  final String baseUrl = "https://8a1c38e8b917.ngrok-free.app";
+  final String baseUrl = "https://063adfde19f6.ngrok-free.app";
 }

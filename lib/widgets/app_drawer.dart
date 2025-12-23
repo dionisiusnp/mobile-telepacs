@@ -50,34 +50,6 @@ class AppDrawer extends StatelessWidget {
               ],
             ),
           ),
-
-          // Home/Dashboard
-          ListTile(
-            leading: const Icon(Icons.home),
-            title: const Text('Home'),
-            onTap: () {
-              Navigator.pop(context); // Close drawer
-              // Navigate to dashboard if not already there
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (_) => const DashboardScreen()),
-              );
-            },
-          ),
-
-          // Imaging
-          ListTile(
-            leading: const Icon(Icons.image),
-            title: const Text('Imaging'),
-            onTap: () {
-              Navigator.pop(context);
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const ImagingScreen()),
-              );
-            },
-          ),
-
           // Medical Records (with expansion)
           ExpansionTile(
             leading: const Icon(Icons.folder),
@@ -139,25 +111,6 @@ class AppDrawer extends StatelessWidget {
                 MaterialPageRoute(builder: (_) => const ProfileScreen()),
               );
             },
-          ),
-
-          // Settings (with About submenu)
-          ExpansionTile(
-            leading: const Icon(Icons.settings),
-            title: const Text('Settings'),
-            children: [
-              ListTile(
-                leading: const Icon(Icons.info),
-                title: const Text('About'),
-                onTap: () {
-                  Navigator.pop(context);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const AboutScreen()),
-                  );
-                },
-              ),
-            ],
           ),
 
           const Divider(),
