@@ -57,7 +57,7 @@ class AppDrawer extends StatelessWidget {
             children: [
               ListTile(
                 leading: const Icon(Icons.people),
-                title: const Text('Patients'),
+                title: const Text('Studies'),
                 onTap: () {
                   Navigator.pop(context);
                   Navigator.push(
@@ -71,7 +71,7 @@ class AppDrawer extends StatelessWidget {
               ),
               ListTile(
                 leading: const Icon(Icons.analytics),
-                title: const Text('Studies'),
+                title: const Text('Series'),
                 onTap: () {
                   Navigator.pop(context);
                   Navigator.push(
@@ -85,7 +85,7 @@ class AppDrawer extends StatelessWidget {
               ),
               ListTile(
                 leading: const Icon(Icons.view_list),
-                title: const Text('Series'),
+                title: const Text('Instances'),
                 onTap: () {
                   Navigator.pop(context);
                   Navigator.push(

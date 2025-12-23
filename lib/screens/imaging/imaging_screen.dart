@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:telepacs/model/instances_model.dart';
 import 'package:telepacs/util/auth.dart';
 import 'package:telepacs/widgets/app_drawer.dart';
 
 class ImagingScreen extends StatefulWidget {
-  const ImagingScreen({super.key});
+  final InstancesModel? instance;
+  final String? studyId;
+  final String? seriesId;
+
+  const ImagingScreen({super.key, this.instance, this.studyId, this.seriesId});
 
   @override
   State<ImagingScreen> createState() => _ImagingScreenState();
@@ -11,7 +16,6 @@ class ImagingScreen extends StatefulWidget {
 
 class _ImagingScreenState extends State<ImagingScreen> {
   double _zoomLevel = 1.0;
-  bool _isFullscreen = false;
   final TransformationController _transformationController =
       TransformationController();
 
@@ -42,12 +46,6 @@ class _ImagingScreenState extends State<ImagingScreen> {
     _updateTransformation();
   }
 
-  void _toggleFullscreen() {
-    setState(() {
-      _isFullscreen = !_isFullscreen;
-    });
-  }
-
   void _updateTransformation() {
     final Matrix4 matrix = Matrix4.identity();
     matrix.scale(_zoomLevel, _zoomLevel, _zoomLevel);
@@ -60,9 +58,7 @@ class _ImagingScreenState extends State<ImagingScreen> {
     return Card(
       elevation: 8,
       shadowColor: colorScheme.shadow.withValues(alpha: 0.2),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
         child: Row(
@@ -88,15 +84,6 @@ class _ImagingScreenState extends State<ImagingScreen> {
               icon: const Icon(Icons.refresh),
               tooltip: 'Reset View',
             ),
-            const SizedBox(width: 24),
-
-            // Fullscreen control
-            IconButton(
-              onPressed: _toggleFullscreen,
-              icon: Icon(
-                  _isFullscreen ? Icons.fullscreen_exit : Icons.fullscreen),
-              tooltip: 'Fullscreen',
-            ),
           ],
         ),
       ),
@@ -107,11 +94,10 @@ class _ImagingScreenState extends State<ImagingScreen> {
     return Expanded(
       child: Card(
         elevation: 8,
-        shadowColor:
-            Theme.of(context).colorScheme.shadow.withValues(alpha: 0.2),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        shadowColor: Theme.of(
+          context,
+        ).colorScheme.shadow.withValues(alpha: 0.2),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(16),
           child: Container(
@@ -153,28 +139,6 @@ class _ImagingScreenState extends State<ImagingScreen> {
                     ),
                   ),
                 ),
-
-                // Tap to show controls hint
-                if (_isFullscreen)
-                  Positioned(
-                    top: 16,
-                    right: 16,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.6),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        'Tap untuk keluar fullscreen',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ),
-                  ),
               ],
             ),
           ),
@@ -199,118 +163,115 @@ class _ImagingScreenState extends State<ImagingScreen> {
         ],
       ),
       drawer: const AppDrawer(),
-      body: GestureDetector(
-        onTap: () {
-          if (_isFullscreen) {
-            _toggleFullscreen();
-          }
-        },
-        child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                colorScheme.primary.withValues(alpha: 0.1),
-                colorScheme.surface,
-              ],
-            ),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              colorScheme.primary.withValues(alpha: 0.1),
+              colorScheme.surface,
+            ],
           ),
-          child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: Column(
-                children: [
-                  const SizedBox(height: 24),
+        ),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            child: Column(
+              children: [
+                const SizedBox(height: 24),
 
-                  // Header
-                  Container(
-                    width: 80,
-                    height: 80,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                        colors: [
-                          colorScheme.primary,
-                          colorScheme.primaryContainer,
-                        ],
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: colorScheme.primary.withValues(alpha: 0.3),
-                          blurRadius: 15,
-                          offset: const Offset(0, 5),
-                        ),
+                // Header
+                Container(
+                  width: 80,
+                  height: 80,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                      colors: [
+                        colorScheme.primary,
+                        colorScheme.primaryContainer,
                       ],
                     ),
-                    child: Icon(
-                      Icons.image_outlined,
-                      size: 40,
-                      color: colorScheme.onPrimary,
-                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: colorScheme.primary.withValues(alpha: 0.3),
+                        blurRadius: 15,
+                        offset: const Offset(0, 5),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 24),
+                  child: Icon(
+                    Icons.image_outlined,
+                    size: 40,
+                    color: colorScheme.onPrimary,
+                  ),
+                ),
+                const SizedBox(height: 24),
 
-                  Text(
-                    'Medical Imaging',
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: colorScheme.onSurface,
-                        ),
+                Text(
+                  'Medical Imaging',
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: colorScheme.onSurface,
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'X-ray Viewer',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Instance Viewer',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: colorScheme.primary,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 24),
+
+                // Instance info
+                Card(
+                  elevation: 4,
+                  shadowColor: colorScheme.shadow.withValues(alpha: 0.1),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16.0,
+                      vertical: 12.0,
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.medical_information_outlined,
                           color: colorScheme.primary,
-                          fontWeight: FontWeight.w500,
+                          size: 20,
                         ),
-                  ),
-                  const SizedBox(height: 24),
-
-                  // Image type info
-                  Card(
-                    elevation: 4,
-                    shadowColor: colorScheme.shadow.withValues(alpha: 0.1),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16.0, vertical: 12.0),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.medical_information_outlined,
-                            color: colorScheme.primary,
-                            size: 20,
-                          ),
-                          const SizedBox(width: 12),
-                          Text(
-                            'X-ray Chest PA View',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            widget.instance != null
+                                ? 'Instance #${widget.instance!.instanceNumber ?? 'N/A'} - ${widget.instance!.sopInstanceUid ?? 'N/A'}'
+                                : 'No instance data available',
+                            style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(
                                   fontWeight: FontWeight.w600,
                                   color: colorScheme.onSurface,
                                 ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 16),
+                ),
+                const SizedBox(height: 16),
 
-                  // Main image viewer
-                  _buildImageViewer(),
-                  const SizedBox(height: 16),
+                // Main image viewer
+                _buildImageViewer(),
+                const SizedBox(height: 16),
 
-                  // Image controls
-                  _buildImageControls(),
-                  const SizedBox(height: 40),
-                ],
-              ),
+                // Image controls
+                _buildImageControls(),
+                const SizedBox(height: 40),
+              ],
             ),
           ),
         ),

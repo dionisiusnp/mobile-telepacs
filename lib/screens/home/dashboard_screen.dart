@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:telepacs/screens/imaging/imaging_screen.dart';
 import 'package:telepacs/widgets/medical_records_navigator.dart';
 import 'package:telepacs/widgets/app_drawer.dart';
 import 'package:telepacs/screens/profile/profile_screen.dart';
-import 'package:telepacs/screens/setting/setting_screen.dart';
+import 'package:telepacs/screens/about/about_screen.dart';
 import 'package:telepacs/util/auth.dart';
 
 class DashboardScreen extends StatelessWidget {
@@ -49,10 +48,7 @@ class DashboardScreen extends StatelessWidget {
             const SizedBox(height: 24),
 
             // Quick access cards
-            Text(
-              'Quick Access',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
+            Text('Quick Access', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 16),
 
             GridView.count(
@@ -62,25 +58,7 @@ class DashboardScreen extends StatelessWidget {
               mainAxisSpacing: 16,
               crossAxisSpacing: 16,
               children: [
-                _buildQuickAccessCard(
-                  context,
-                  'Imaging',
-                  Icons.image,
-                  () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const ImagingScreen()),
-                  ),
-                ),
-                _buildQuickAccessCard(
-                  context,
-                  'Medical Records',
-                  Icons.folder,
-                  () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (_) => const MedicalRecordsNavigator()),
-                  ),
-                ),
+                _buildMedicalRecordsExpansionCard(context),
                 _buildQuickAccessCard(
                   context,
                   'Profile',
@@ -92,17 +70,72 @@ class DashboardScreen extends StatelessWidget {
                 ),
                 _buildQuickAccessCard(
                   context,
-                  'Settings',
-                  Icons.settings,
+                  'About',
+                  Icons.info,
                   () => Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => const SettingScreen()),
+                    MaterialPageRoute(builder: (_) => const AboutScreen()),
                   ),
                 ),
+                // Fourth spot empty for balance
+                const SizedBox(),
               ],
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildMedicalRecordsExpansionCard(BuildContext context) {
+    return Card(
+      child: ExpansionTile(
+        leading: Icon(
+          Icons.folder,
+          color: Theme.of(context).colorScheme.primary,
+        ),
+        title: Text(
+          'Medical Records',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        children: [
+          ListTile(
+            leading: const Icon(Icons.analytics),
+            title: const Text('Studies'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const MedicalRecordsNavigator(initialTab: 0),
+                ),
+              );
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.view_list),
+            title: const Text('Series'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const MedicalRecordsNavigator(initialTab: 1),
+                ),
+              );
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.image),
+            title: const Text('Instances'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const MedicalRecordsNavigator(initialTab: 2),
+                ),
+              );
+            },
+          ),
+        ],
       ),
     );
   }
@@ -122,8 +155,11 @@ class DashboardScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon,
-                  size: 32, color: Theme.of(context).colorScheme.primary),
+              Icon(
+                icon,
+                size: 32,
+                color: Theme.of(context).colorScheme.primary,
+              ),
               const SizedBox(height: 8),
               Text(
                 title,
