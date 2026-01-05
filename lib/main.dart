@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:telepacs/screens/home/dashboard_screen.dart';
 import 'package:telepacs/screens/authentication/login_screen.dart';
 import 'package:telepacs/screens/splash_screen.dart';
 import 'package:telepacs/util/api_service.dart';
 import 'package:telepacs/util/auth.dart';
+import 'package:telepacs/widgets/medical_records_navigator.dart';
 
 void main() {
   runApp(const MyApp());
@@ -54,7 +54,9 @@ class _AuthWrapperState extends State<AuthWrapper> {
       return const SplashScreen();
     }
 
-    return _isAuthenticated! ? const DashboardScreen() : const LoginScreen();
+    return _isAuthenticated!
+        ? const MedicalRecordsNavigator(initialTab: 0)
+        : const LoginScreen();
   }
 }
 

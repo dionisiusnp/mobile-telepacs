@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:telepacs/model/series_model.dart';
 import 'package:telepacs/util/api_service.dart';
+import 'package:telepacs/widgets/medical_records_navigator.dart';
 
 class SeriesScreen extends StatefulWidget {
-  const SeriesScreen({super.key});
+  final int? studyId;
+
+  const SeriesScreen({super.key, this.studyId});
 
   @override
   State<SeriesScreen> createState() => _SeriesScreenState();
@@ -45,6 +48,11 @@ class _SeriesScreenState extends State<SeriesScreen> {
       if (response.statusCode == 200) {
         final data = response.data['data'] as List;
         _allSeries = data.map((item) => SeriesModel.fromJson(item)).toList();
+        if (widget.studyId != null) {
+          _allSeries = _allSeries
+              .where((series) => series.studyId == widget.studyId)
+              .toList();
+        }
         _filterSeries();
       } else {
         _errorMessage = 'Failed to load series';
@@ -556,84 +564,106 @@ class _SeriesScreenState extends State<SeriesScreen> {
                                   itemCount: _filteredSeries.length,
                                   itemBuilder: (context, index) {
                                     final series = _filteredSeries[index];
-                                    return Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 16,
-                                        vertical: 12,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        border: Border(
-                                          bottom: BorderSide(
-                                            color: colorScheme.outline
-                                                .withValues(alpha: 0.2),
+                                    return InkWell(
+                                      onTap: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) =>
+                                                MedicalRecordsNavigator(
+                                                  initialTab: 2,
+                                                  seriesId: series.id,
+                                                ),
+                                          ),
+                                        );
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 16,
+                                          vertical: 12,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          border: Border(
+                                            bottom: BorderSide(
+                                              color: colorScheme.outline
+                                                  .withValues(alpha: 0.2),
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Expanded(
-                                            flex: 2,
-                                            child: Text(
-                                              '${index + 1}',
-                                              style: const TextStyle(
-                                                fontSize: 12,
-                                              ),
-                                            ),
-                                          ),
-                                          Expanded(
-                                            flex: 3,
-                                            child: Text(
-                                              series.study?.studyDescription ??
-                                                  'N/A',
-                                              overflow: TextOverflow.ellipsis,
-                                              maxLines: 1,
-                                              style: const TextStyle(
-                                                fontSize: 12,
-                                              ),
-                                            ),
-                                          ),
-                                          Expanded(
-                                            flex: 3,
-                                            child: Text(
-                                              series.seriesDescription ?? 'N/A',
-                                              overflow: TextOverflow.ellipsis,
-                                              maxLines: 1,
-                                              style: const TextStyle(
-                                                fontSize: 12,
-                                              ),
-                                            ),
-                                          ),
-                                          Expanded(
-                                            flex: 2,
-                                            child: Row(
-                                              children: [
-                                                _buildModalityIcon(
-                                                  series.modality,
+                                        child: Row(
+                                          children: [
+                                            Expanded(
+                                              flex: 2,
+                                              child: Text(
+                                                '${index + 1}',
+                                                style: const TextStyle(
+                                                  fontSize: 12,
                                                 ),
-                                                SizedBox(width: 6),
-                                                Expanded(
-                                                  child: Text(
-                                                    series.modality ?? 'N/A',
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                    maxLines: 1,
-                                                    style: const TextStyle(
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontSize: 12,
+                                              ),
+                                            ),
+                                            Expanded(
+                                              flex: 3,
+                                              child: Text(
+                                                series
+                                                        .study
+                                                        ?.studyDescription ??
+                                                    'N/A',
+                                                overflow: TextOverflow.ellipsis,
+                                                maxLines: 1,
+                                                style: const TextStyle(
+                                                  fontSize: 12,
+                                                ),
+                                              ),
+                                            ),
+                                            Expanded(
+                                              flex: 3,
+                                              child: Text(
+                                                series.seriesDescription ??
+                                                    'N/A',
+                                                overflow: TextOverflow.ellipsis,
+                                                maxLines: 1,
+                                                style: const TextStyle(
+                                                  fontSize: 12,
+                                                ),
+                                              ),
+                                            ),
+                                            Expanded(
+                                              flex: 2,
+                                              child: Row(
+                                                children: [
+                                                  _buildModalityIcon(
+                                                    series.modality,
+                                                  ),
+                                                  SizedBox(width: 6),
+                                                  Expanded(
+                                                    child: Text(
+                                                      series.modality ?? 'N/A',
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      maxLines: 1,
+                                                      style: const TextStyle(
+                                                        fontWeight:
+                                                            FontWeight.w500,
+                                                        fontSize: 12,
+                                                      ),
                                                     ),
                                                   ),
-                                                ),
-                                              ],
+                                                ],
+                                              ),
                                             ),
-                                          ),
-                                          Expanded(
-                                            flex: 2,
-                                            child: _buildStatusBadge(
-                                              series.isMultiframe,
+                                            Expanded(
+                                              flex: 2,
+                                              child: _buildStatusBadge(
+                                                series.isMultiframe,
+                                              ),
                                             ),
-                                          ),
-                                        ],
+                                            Icon(
+                                              Icons.chevron_right,
+                                              color: colorScheme.primary,
+                                              size: 20,
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     );
                                   },

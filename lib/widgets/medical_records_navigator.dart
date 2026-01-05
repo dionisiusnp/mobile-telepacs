@@ -3,11 +3,19 @@ import 'package:telepacs/screens/medical_record/studies_screen.dart';
 import 'package:telepacs/screens/medical_record/series_screen.dart';
 import 'package:telepacs/screens/medical_record/instances_screen.dart';
 import 'package:telepacs/util/auth.dart';
+import 'package:telepacs/widgets/app_drawer.dart';
 
 class MedicalRecordsNavigator extends StatefulWidget {
   final int initialTab;
+  final int? studyId;
+  final int? seriesId;
 
-  const MedicalRecordsNavigator({super.key, this.initialTab = 0});
+  const MedicalRecordsNavigator({
+    super.key,
+    this.initialTab = 0,
+    this.studyId,
+    this.seriesId,
+  });
 
   @override
   State<MedicalRecordsNavigator> createState() =>
@@ -38,6 +46,13 @@ class _MedicalRecordsNavigatorState extends State<MedicalRecordsNavigator>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: Builder(
+          builder: (context) => IconButton(
+            icon: const Icon(Icons.menu),
+            onPressed: () => Scaffold.of(context).openDrawer(),
+            tooltip: 'Open menu',
+          ),
+        ),
         title: const Text('Medical Records'),
         actions: [
           IconButton(
@@ -55,9 +70,14 @@ class _MedicalRecordsNavigatorState extends State<MedicalRecordsNavigator>
           ],
         ),
       ),
+      drawer: const AppDrawer(),
       body: TabBarView(
         controller: _tabController,
-        children: [StudiesScreen(), SeriesScreen(), InstancesScreen()],
+        children: [
+          const StudiesScreen(),
+          SeriesScreen(studyId: widget.studyId),
+          InstancesScreen(seriesId: widget.seriesId),
+        ],
       ),
     );
   }

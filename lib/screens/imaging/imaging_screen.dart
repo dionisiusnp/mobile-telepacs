@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:telepacs/model/instances_model.dart';
 import 'package:telepacs/util/auth.dart';
-import 'package:telepacs/widgets/app_drawer.dart';
 
 class ImagingScreen extends StatefulWidget {
   final InstancesModel? instance;
@@ -153,6 +152,11 @@ class _ImagingScreenState extends State<ImagingScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.of(context).pop(),
+          tooltip: 'Back',
+        ),
         title: const Text('Medical Imaging'),
         actions: [
           IconButton(
@@ -162,7 +166,6 @@ class _ImagingScreenState extends State<ImagingScreen> {
           ),
         ],
       ),
-      drawer: const AppDrawer(),
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(

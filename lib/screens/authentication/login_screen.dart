@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:telepacs/model/login_response_model.dart';
 import 'package:telepacs/util/api_service.dart';
 import 'package:telepacs/util/auth.dart';
-import 'package:telepacs/screens/imaging/imaging_screen.dart';
+import 'package:telepacs/widgets/medical_records_navigator.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -54,7 +54,10 @@ class _LoginScreenState extends State<LoginScreen> {
           if (mounted) {
             Navigator.pushReplacement(
               context,
-              MaterialPageRoute(builder: (context) => const ImagingScreen()),
+              MaterialPageRoute(
+                builder: (context) =>
+                    const MedicalRecordsNavigator(initialTab: 0),
+              ),
             );
           }
         } else {

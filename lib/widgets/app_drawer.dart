@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:telepacs/screens/home/dashboard_screen.dart';
-import 'package:telepacs/screens/imaging/imaging_screen.dart';
+
 import 'package:telepacs/widgets/medical_records_navigator.dart';
 import 'package:telepacs/screens/profile/profile_screen.dart';
 import 'package:telepacs/screens/setting/setting_screen.dart';

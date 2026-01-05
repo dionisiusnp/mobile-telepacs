@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:telepacs/model/studi_model.dart';
 import 'package:telepacs/util/api_service.dart';
+import 'package:telepacs/widgets/medical_records_navigator.dart';
 
 class StudiesScreen extends StatefulWidget {
   const StudiesScreen({super.key});
@@ -577,77 +578,99 @@ class _StudiesScreenState extends State<StudiesScreen> {
                                   itemCount: _filteredStudies.length,
                                   itemBuilder: (context, index) {
                                     final study = _filteredStudies[index];
-                                    return Container(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: 16,
-                                        vertical: 12,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        border: Border(
-                                          bottom: BorderSide(
-                                            color: colorScheme.outline
-                                                .withOpacity(0.2),
+                                    return InkWell(
+                                      onTap: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) =>
+                                                MedicalRecordsNavigator(
+                                                  initialTab: 1,
+                                                  studyId: study.id,
+                                                ),
+                                          ),
+                                        );
+                                      },
+                                      child: Container(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 16,
+                                          vertical: 12,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          border: Border(
+                                            bottom: BorderSide(
+                                              color: colorScheme.outline
+                                                  .withOpacity(0.2),
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Expanded(
-                                            flex: 1,
-                                            child: Text('${index + 1}'),
-                                          ),
-                                          Expanded(
-                                            flex: 3,
-                                            child: Text(
-                                              study.patient?.nameDicom ?? 'N/A',
+                                        child: Row(
+                                          children: [
+                                            Expanded(
+                                              flex: 1,
+                                              child: Text('${index + 1}'),
                                             ),
-                                          ),
-                                          Expanded(
-                                            flex: 3,
-                                            child: Row(
-                                              children: [
-                                                _buildStudyIcon(study.modality),
-                                                SizedBox(width: 6),
-                                                Expanded(
-                                                  child: Text(
-                                                    study.studyDescription ??
-                                                        'N/A',
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                    maxLines: 1,
-                                                    style: TextStyle(
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontSize: 12,
+                                            Expanded(
+                                              flex: 3,
+                                              child: Text(
+                                                study.patient?.nameDicom ??
+                                                    'N/A',
+                                              ),
+                                            ),
+                                            Expanded(
+                                              flex: 3,
+                                              child: Row(
+                                                children: [
+                                                  _buildStudyIcon(
+                                                    study.modality,
+                                                  ),
+                                                  SizedBox(width: 6),
+                                                  Expanded(
+                                                    child: Text(
+                                                      study.studyDescription ??
+                                                          'N/A',
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      maxLines: 1,
+                                                      style: TextStyle(
+                                                        fontWeight:
+                                                            FontWeight.w500,
+                                                        fontSize: 12,
+                                                      ),
                                                     ),
                                                   ),
-                                                ),
-                                              ],
+                                                ],
+                                              ),
                                             ),
-                                          ),
-                                          Expanded(
-                                            flex: 2,
-                                            child: Text(
-                                              study.modality ?? 'N/A',
-                                              style: TextStyle(fontSize: 12),
+                                            Expanded(
+                                              flex: 2,
+                                              child: Text(
+                                                study.modality ?? 'N/A',
+                                                style: TextStyle(fontSize: 12),
+                                              ),
                                             ),
-                                          ),
-                                          Expanded(
-                                            flex: 2,
-                                            child: Text(
-                                              study.studyDate != null
-                                                  ? DateFormat(
-                                                      'dd/MM/yyyy',
-                                                    ).format(
-                                                      DateTime.parse(
-                                                        study.studyDate!,
-                                                      ),
-                                                    )
-                                                  : 'N/A',
-                                              style: TextStyle(fontSize: 12),
+                                            Expanded(
+                                              flex: 2,
+                                              child: Text(
+                                                study.studyDate != null
+                                                    ? DateFormat(
+                                                        'dd/MM/yyyy',
+                                                      ).format(
+                                                        DateTime.parse(
+                                                          study.studyDate!,
+                                                        ),
+                                                      )
+                                                    : 'N/A',
+                                                style: TextStyle(fontSize: 12),
+                                              ),
                                             ),
-                                          ),
-                                        ],
+                                            Icon(
+                                              Icons.chevron_right,
+                                              color: colorScheme.primary,
+                                              size: 20,
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     );
                                   },

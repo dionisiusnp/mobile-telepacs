@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:telepacs/model/instances_model.dart';
+import 'package:telepacs/screens/imaging/imaging_screen.dart';
 import 'package:telepacs/util/api_service.dart';
 
 class InstancesScreen extends StatefulWidget {
-  const InstancesScreen({super.key});
+  final int? seriesId;
+
+  const InstancesScreen({super.key, this.seriesId});
 
   @override
   State<InstancesScreen> createState() => _InstancesScreenState();
@@ -46,6 +49,11 @@ class _InstancesScreenState extends State<InstancesScreen> {
         _allInstances = data
             .map((item) => InstancesModel.fromJson(item))
             .toList();
+        if (widget.seriesId != null) {
+          _allInstances = _allInstances
+              .where((instance) => instance.seriesId == widget.seriesId)
+              .toList();
+        }
         _filterInstances();
       } else {
         _errorMessage = 'Failed to load instances';
@@ -515,6 +523,16 @@ class _InstancesScreenState extends State<InstancesScreen> {
                                   ),
                                 ),
                               ),
+                              Expanded(
+                                flex: 2,
+                                child: Text(
+                                  'Actions',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -651,6 +669,49 @@ class _InstancesScreenState extends State<InstancesScreen> {
                                             flex: 2,
                                             child: _buildStatusBadge(
                                               instance.converted,
+                                            ),
+                                          ),
+                                          Expanded(
+                                            flex: 2,
+                                            child: IconButton(
+                                              onPressed:
+                                                  (instance.filePath != null &&
+                                                      instance
+                                                          .filePath!
+                                                          .isNotEmpty)
+                                                  ? () {
+                                                      Navigator.push(
+                                                        context,
+                                                        MaterialPageRoute(
+                                                          builder: (_) =>
+                                                              ImagingScreen(
+                                                                instance:
+                                                                    instance,
+                                                              ),
+                                                        ),
+                                                      );
+                                                    }
+                                                  : null,
+                                              icon: Icon(
+                                                (instance.filePath != null &&
+                                                        instance
+                                                            .filePath!
+                                                            .isNotEmpty)
+                                                    ? Icons.visibility
+                                                    : Icons.visibility_off,
+                                                size: 20,
+                                              ),
+                                              tooltip:
+                                                  (instance.filePath != null &&
+                                                      instance
+                                                          .filePath!
+                                                          .isNotEmpty)
+                                                  ? 'View medical image'
+                                                  : 'Image not available',
+                                              constraints: const BoxConstraints(
+                                                minWidth: 40,
+                                                minHeight: 40,
+                                              ),
                                             ),
                                           ),
                                         ],
