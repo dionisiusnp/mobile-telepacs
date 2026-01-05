@@ -191,10 +191,9 @@ class _StudiesScreenState extends State<StudiesScreen> {
                       Navigator.of(context).pop();
                     },
                     child: Text('Active'),
-                         ),
-                        ],
-                      ),
-                    ),
+                  ),
+                ],
+              ),
             ],
           ),
           actions: [
@@ -415,12 +414,16 @@ class _StudiesScreenState extends State<StudiesScreen> {
                                       style: OutlinedButton.styleFrom(
                                         padding: EdgeInsets.symmetric(
                                           vertical: 12,
-                                ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
+                            ],
                           ),
 
-                           // Table Header
+                          // Table Header
                           Container(
                             padding: EdgeInsets.all(16),
                             decoration: BoxDecoration(
@@ -440,35 +443,45 @@ class _StudiesScreenState extends State<StudiesScreen> {
                                     width: 50,
                                     child: Text(
                                       'No',
-                                      style: TextStyle(fontWeight: FontWeight.bold),
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ),
                                   Container(
                                     width: 120,
                                     child: Text(
                                       'Patient',
-                                      style: TextStyle(fontWeight: FontWeight.bold),
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ),
                                   Container(
                                     width: 150,
                                     child: Text(
                                       'Study',
-                                      style: TextStyle(fontWeight: FontWeight.bold),
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ),
                                   Container(
                                     width: 80,
                                     child: Text(
                                       'Modality',
-                                      style: TextStyle(fontWeight: FontWeight.bold),
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ),
                                   Container(
                                     width: 100,
                                     child: Text(
                                       'Date',
-                                      style: TextStyle(fontWeight: FontWeight.bold),
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -483,270 +496,189 @@ class _StudiesScreenState extends State<StudiesScreen> {
                               height: 300,
                               width: 500,
                               child: _isLoading
-                          height: 300,
-                          child: _isLoading
-                              ? Center(child: CircularProgressIndicator())
-                              : _errorMessage != null
-                              ? Center(
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.error,
-                                        size: 48,
-                                        color: colorScheme.error,
-                                      ),
-                                      SizedBox(height: 8),
-                                      Text(
-                                        _errorMessage!,
-                                        style: TextStyle(
-                                          color: colorScheme.error,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                )
-                              : _filteredStudies.isEmpty
-                              ? Center(
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.search_off,
-                                        size: 48,
-                                        color: colorScheme.onSurface
-                                            .withOpacity(0.5),
-                                      ),
-                                      SizedBox(height: 8),
-                                      Text(
-                                        'Tidak ada data studi ditemukan',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodyMedium
-                                            ?.copyWith(
-                                              color: colorScheme.onSurface
-                                                  .withOpacity(0.7),
+                                  ? Center(child: CircularProgressIndicator())
+                                  : _errorMessage != null
+                                  ? Center(
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Icon(
+                                            Icons.error,
+                                            size: 48,
+                                            color: colorScheme.error,
+                                          ),
+                                          SizedBox(height: 8),
+                                          Text(
+                                            _errorMessage!,
+                                            style: TextStyle(
+                                              color: colorScheme.error,
                                             ),
+                                          ),
+                                        ],
                                       ),
-                                    ],
-                                  ),
-                                )
-                              : ListView.builder(
-                                  itemCount: _filteredStudies.length,
-                                  itemBuilder: (context, index) {
-                                    final study = _filteredStudies[index];
-                                    return InkWell(
-                                      onTap: () {
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (_) =>
-                                                MedicalRecordsNavigator(
-                                                  initialTab: 1,
-                                                  studyId: study.id,
+                                    )
+                                  : _filteredStudies.isEmpty
+                                  ? Center(
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Icon(
+                                            Icons.search_off,
+                                            size: 48,
+                                            color: colorScheme.onSurface
+                                                .withOpacity(0.5),
+                                          ),
+                                          SizedBox(height: 8),
+                                          Text(
+                                            'Tidak ada data studi ditemukan',
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodyMedium
+                                                ?.copyWith(
+                                                  color: colorScheme.onSurface
+                                                      .withOpacity(0.7),
                                                 ),
                                           ),
-                                        );
-                                      },
-                                      child: Container(
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: 16,
-                                          vertical: 12,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          border: Border(
-                                            bottom: BorderSide(
-                                              color: colorScheme.outline
-                                                  .withOpacity(0.2),
+                                        ],
+                                      ),
+                                    )
+                                  : ListView.builder(
+                                      itemCount: _filteredStudies.length,
+                                      itemBuilder: (context, index) {
+                                        final study = _filteredStudies[index];
+                                        return InkWell(
+                                          onTap: () {
+                                            Navigator.push(
+                                              context,
+                                              MaterialPageRoute(
+                                                builder: (_) =>
+                                                    MedicalRecordsNavigator(
+                                                      initialTab: 1,
+                                                      studyId: study.id,
+                                                    ),
+                                              ),
+                                            );
+                                          },
+                                          child: Container(
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: 16,
+                                              vertical: 12,
                                             ),
-                                          ),
-                                        ),
-                          child: SizedBox(
-                            width: 500,
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 50,
-                                  child: Text(
-                                    'No',
-                                    style: TextStyle(fontWeight: FontWeight.bold),
-                                  ),
-                                ),
-                                Container(
-                                  width: 120,
-                                  child: Text(
-                                    'Patient',
-                                    style: TextStyle(fontWeight: FontWeight.bold),
-                                  ),
-                                ),
-                                Container(
-                                  width: 150,
-                                  child: Text(
-                                    'Study',
-                                    style: TextStyle(fontWeight: FontWeight.bold),
-                                  ),
-                                ),
-                                Container(
-                                  width: 80,
-                                  child: Text(
-                                    'Modality',
-                                    style: TextStyle(fontWeight: FontWeight.bold),
-                                  ),
-                                ),
-                                Container(
-                                  width: 100,
-                                  child: Text(
-                                    'Date',
-                                    style: TextStyle(fontWeight: FontWeight.bold),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                                            Expanded(
-                                              flex: 3,
-                                              child: Text(
-                                                study.patient?.nameDicom ??
-                                                    'N/A',
+                                            decoration: BoxDecoration(
+                                              border: Border(
+                                                bottom: BorderSide(
+                                                  color: colorScheme.outline
+                                                      .withOpacity(0.2),
+                                                ),
                                               ),
                                             ),
-                                            Expanded(
-                                              flex: 3,
-                                         child: Row(
-                                           children: [
-                                             Container(
-                                               width: 50,
-                                               child: Text('${index + 1}'),
-                                             ),
-                                             Container(
-                                               width: 120,
-                                               child: Text(
-                                                 study.patient?.nameDicom ??
-                                                     'N/A',
-                                                 overflow: TextOverflow.ellipsis,
-                                                 maxLines: 1,
-                                               ),
-                                             ),
-                                             Container(
-                                               width: 150,
-                                               child: Row(
-                                                 children: [
-                                                   _buildStudyIcon(
-                                                     study.modality,
-                                                   ),
-                                                   SizedBox(width: 6),
-                                                   Expanded(
-                                                     child: Text(
-                                                       study.studyDescription ??
-                                                           'N/A',
-                                                       overflow:
-                                                           TextOverflow.ellipsis,
-                                                       maxLines: 1,
-                                                       style: TextStyle(
-                                                         fontWeight:
-                                                             FontWeight.w500,
-                                                         fontSize: 12,
-                                                       ),
-                                                     ),
-                                                   ),
-                                                 ],
-                                               ),
-                                             ),
-                                             Container(
-                                               width: 80,
-                                               child: Text(
-                                                 study.modality ?? 'N/A',
-                                                 overflow: TextOverflow.ellipsis,
-                                                 maxLines: 1,
-                                                 style: TextStyle(fontSize: 12),
-                                               ),
-                                             ),
-                                             Container(
-                                               width: 100,
-                                               child: Text(
-                                                 study.studyDate != null
-                                                     ? DateFormat(
-                                                         'dd/MM/yyyy',
-                                                       ).format(
-                                                         DateTime.parse(
-                                                           study.studyDate!,
-                                                         ),
-                                                       )
-                                                     : 'N/A',
-                                                 overflow: TextOverflow.ellipsis,
-                                                 maxLines: 1,
-                                                 style: TextStyle(fontSize: 12),
-                                               ),
-                                             ),
-                                             Container(
-                                               width: 50,
-                                               alignment: Alignment.center,
-                                               child: Icon(
-                                                 Icons.chevron_right,
-                                                 color: colorScheme.primary,
-                                                 size: 20,
-                                               ),
-                                             ),
-                                           ],
-                                         ),
-                                                  SizedBox(width: 6),
-                                                  Expanded(
+                                            child: SizedBox(
+                                              width: 500,
+                                              child: Row(
+                                                children: [
+                                                  Container(
+                                                    width: 50,
+                                                    child: Text('${index + 1}'),
+                                                  ),
+                                                  Container(
+                                                    width: 120,
                                                     child: Text(
-                                                      study.studyDescription ??
+                                                      study
+                                                              .patient
+                                                              ?.nameDicom ??
                                                           'N/A',
                                                       overflow:
                                                           TextOverflow.ellipsis,
                                                       maxLines: 1,
+                                                    ),
+                                                  ),
+                                                  Container(
+                                                    width: 150,
+                                                    child: Row(
+                                                      children: [
+                                                        _buildStudyIcon(
+                                                          study.modality,
+                                                        ),
+                                                        SizedBox(width: 6),
+                                                        Expanded(
+                                                          child: Text(
+                                                            study.studyDescription ??
+                                                                'N/A',
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                            maxLines: 1,
+                                                            style: TextStyle(
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w500,
+                                                              fontSize: 12,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                  Container(
+                                                    width: 80,
+                                                    child: Text(
+                                                      study.modality ?? 'N/A',
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      maxLines: 1,
                                                       style: TextStyle(
-                                                        fontWeight:
-                                                            FontWeight.w500,
                                                         fontSize: 12,
                                                       ),
+                                                    ),
+                                                  ),
+                                                  Container(
+                                                    width: 100,
+                                                    child: Text(
+                                                      study.studyDate != null
+                                                          ? DateFormat(
+                                                              'dd/MM/yyyy',
+                                                            ).format(
+                                                              DateTime.parse(
+                                                                study
+                                                                    .studyDate!,
+                                                              ),
+                                                            )
+                                                          : 'N/A',
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      maxLines: 1,
+                                                      style: TextStyle(
+                                                        fontSize: 12,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  Container(
+                                                    width: 50,
+                                                    alignment: Alignment.center,
+                                                    child: Icon(
+                                                      Icons.chevron_right,
+                                                      color:
+                                                          colorScheme.primary,
+                                                      size: 20,
                                                     ),
                                                   ),
                                                 ],
                                               ),
                                             ),
-                                            Expanded(
-                                              flex: 2,
-                                              child: Text(
-                                                study.modality ?? 'N/A',
-                                                style: TextStyle(fontSize: 12),
-                                              ),
-                                            ),
-                                            Expanded(
-                                              flex: 2,
-                                              child: Text(
-                                                study.studyDate != null
-                                                    ? DateFormat(
-                                                        'dd/MM/yyyy',
-                                                      ).format(
-                                                        DateTime.parse(
-                                                          study.studyDate!,
-                                                        ),
-                                                      )
-                                                    : 'N/A',
-                                                style: TextStyle(fontSize: 12),
-                                              ),
-                                            ),
-                                            Icon(
-                                              Icons.chevron_right,
-                                              color: colorScheme.primary,
-                                              size: 20,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                ),
-                        ),
-                      ],
-                                 ),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                            ),
                           ),
-                        ),
 
-                        const SizedBox(height: 40),
+                          const SizedBox(height: 40),
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
