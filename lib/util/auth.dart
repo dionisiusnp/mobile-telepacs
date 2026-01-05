@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:telepacs/model/login_response_model.dart';
 import 'package:telepacs/screens/authentication/login_screen.dart';
 
 class Auth {
@@ -24,11 +25,28 @@ class Auth {
     return prefs.getInt('user_id');
   }
 
+  static Future<void> saveUser(User user) async {
+    final prefs = await SharedPreferences.getInstance();
+    final userJson = jsonEncode(user.toJson());
+    await prefs.setString('user_data', userJson);
+  }
+
+  static Future<User?> getUser() async {
+    final prefs = await SharedPreferences.getInstance();
+    final userJson = prefs.getString('user_data');
+    if (userJson != null) {
+      final userMap = jsonDecode(userJson) as Map<String, dynamic>;
+      return User.fromJson(userMap);
+    }
+    return null;
+  }
+
   static Future<void> logout(BuildContext context) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('auth_token');
     await prefs.remove('user_id');
-    print('Auth: Token cleared on logout'); // Debug logging
+    await prefs.remove('user_data');
+    print('Auth: Token and user data cleared on logout'); // Debug logging
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (context) => const LoginScreen()),

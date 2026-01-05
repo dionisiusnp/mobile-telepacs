@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:telepacs/model/login_response_model.dart';
 import 'package:telepacs/util/auth.dart';
 import 'package:telepacs/widgets/app_drawer.dart';
 
@@ -12,6 +13,7 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   final _formKey = GlobalKey<FormState>();
+  User? _user;
 
   // Controllers for each field
   final _usernameController = TextEditingController(text: 'john_doe');
@@ -33,6 +35,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _isEditingEmail = false;
   bool _isEditingPhone = false;
   bool _isEditingPassword = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserData();
+  }
+
+  Future<void> _loadUserData() async {
+    _user = await Auth.getUser();
+    if (_user != null) {
+      _usernameController.text = _user!.email.split('@').first;
+      _namaController.text = _user!.name;
+      // _tanggalLahirController.text remains default, not available in login response
+      _emailController.text = _user!.email;
+      _phoneController.text = _user!.phone;
+      // _passwordController.text remains '********'
+    }
+    setState(() {});
+  }
 
   @override
   void dispose() {
@@ -138,8 +159,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       return 'No. handphone tidak boleh kosong';
     }
     if (!RegExp(
-            r'^[\+]?[(]?[0-9]{1,4}[)]?[-\s\.]?[(]?[0-9]{1,4}[)]?[-\s\.]?[0-9]{1,9}$')
-        .hasMatch(value)) {
+      r'^[\+]?[(]?[0-9]{1,4}[)]?[-\s\.]?[(]?[0-9]{1,4}[)]?[-\s\.]?[0-9]{1,9}$',
+    ).hasMatch(value)) {
       return 'Masukkan no. handphone yang valid';
     }
     return null;
@@ -208,9 +229,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Text(
             label,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
-                ),
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: 8),
           if (isEditing)
@@ -221,14 +242,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
               keyboardType: fieldKey == 'phone'
                   ? TextInputType.phone
                   : fieldKey == 'email'
-                      ? TextInputType.emailAddress
-                      : TextInputType.text,
+                  ? TextInputType.emailAddress
+                  : TextInputType.text,
               inputFormatters: fieldKey == 'phone'
                   ? [FilteringTextInputFormatter.digitsOnly]
                   : null,
               decoration: InputDecoration(
-                prefixIcon:
-                    Icon(icon, color: Theme.of(context).colorScheme.primary),
+                prefixIcon: Icon(
+                  icon,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
                 suffixIcon: isPassword
                     ? IconButton(
                         icon: Icon(
@@ -244,36 +267,43 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         },
                       )
                     : fieldKey == 'tanggal_lahir'
-                        ? IconButton(
-                            icon: Icon(Icons.calendar_today,
-                                color: Theme.of(context).colorScheme.primary),
-                            onPressed: _selectDate,
-                          )
-                        : null,
+                    ? IconButton(
+                        icon: Icon(
+                          Icons.calendar_today,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                        onPressed: _selectDate,
+                      )
+                    : null,
                 filled: true,
                 fillColor: Theme.of(context).colorScheme.surfaceContainer,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide:
-                      BorderSide(color: Theme.of(context).colorScheme.outline),
+                  borderSide: BorderSide(
+                    color: Theme.of(context).colorScheme.outline,
+                  ),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .outline
-                          .withOpacity(0.5)),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.outline.withOpacity(0.5),
+                  ),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide(
-                      color: Theme.of(context).colorScheme.primary, width: 2),
+                    color: Theme.of(context).colorScheme.primary,
+                    width: 2,
+                  ),
                 ),
                 errorBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide(
-                      color: Theme.of(context).colorScheme.error, width: 2),
+                    color: Theme.of(context).colorScheme.error,
+                    width: 2,
+                  ),
                 ),
               ),
             )
@@ -282,31 +312,38 @@ class _ProfileScreenState extends State<ProfileScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
                 border: Border.all(
-                    color:
-                        Theme.of(context).colorScheme.outline.withOpacity(0.3)),
+                  color: Theme.of(context).colorScheme.outline.withOpacity(0.3),
+                ),
                 borderRadius: BorderRadius.circular(12),
                 color: Theme.of(context).colorScheme.surface,
               ),
               child: Row(
                 children: [
-                  Icon(icon,
-                      color: Theme.of(context).colorScheme.primary, size: 20),
+                  Icon(
+                    icon,
+                    color: Theme.of(context).colorScheme.primary,
+                    size: 20,
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       isPassword ? '••••••••' : value,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface,
-                          ),
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
                     ),
                   ),
                   if (_isEditMode)
                     IconButton(
-                      icon: Icon(Icons.edit_outlined,
-                          color: Theme.of(context).colorScheme.primary),
+                      icon: Icon(
+                        Icons.edit_outlined,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
                       onPressed: () => _toggleFieldEdit(fieldKey),
-                      constraints:
-                          const BoxConstraints(minWidth: 40, minHeight: 40),
+                      constraints: const BoxConstraints(
+                        minWidth: 40,
+                        minHeight: 40,
+                      ),
                     ),
                 ],
               ),
@@ -401,16 +438,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Text(
                     _namaController.text,
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: colorScheme.onSurface,
-                        ),
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.onSurface,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     '@${_usernameController.text}',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: 32),
 
@@ -434,27 +471,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               children: [
                                 Text(
                                   'Informasi Profil',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleLarge
+                                  style: Theme.of(context).textTheme.titleLarge
                                       ?.copyWith(
                                         fontWeight: FontWeight.w600,
                                         color: colorScheme.onSurface,
                                       ),
-                                ),
-                                TextButton.icon(
-                                  onPressed: _toggleEditMode,
-                                  icon: Icon(
-                                    _isEditMode
-                                        ? Icons.close
-                                        : Icons.edit_outlined,
-                                    color: colorScheme.primary,
-                                  ),
-                                  label: Text(
-                                    _isEditMode ? 'Batal' : 'Edit',
-                                    style:
-                                        TextStyle(color: colorScheme.primary),
-                                  ),
                                 ),
                               ],
                             ),
@@ -534,8 +555,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                             strokeWidth: 2.5,
                                             valueColor:
                                                 AlwaysStoppedAnimation<Color>(
-                                              colorScheme.onPrimary,
-                                            ),
+                                                  colorScheme.onPrimary,
+                                                ),
                                           ),
                                         )
                                       : Text(

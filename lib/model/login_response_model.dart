@@ -48,4 +48,18 @@ class User {
       isActive: json['is_active'],
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'email': email,
+      'email_verified_at': emailVerifiedAt,
+      'created_at': createdAt,
+      'updated_at': updatedAt,
+      'nik': nik,
+      'phone': phone,
+      'is_active': isActive,
+    };
+  }
 }
