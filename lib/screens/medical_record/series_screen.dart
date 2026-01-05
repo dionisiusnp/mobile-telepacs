@@ -468,21 +468,21 @@ class _SeriesScreenState extends State<SeriesScreen> {
                               topRight: Radius.circular(16),
                             ),
                           ),
-child: SizedBox(
-                             width: _getTableWidth(context),
-                             child: Row(
-                               children: [
-                                 SizedBox(
-                                   width: 50,
-                                   child: Text(
-                                     'No',
-                                     style: TextStyle(
-                                       fontWeight: FontWeight.bold,
-                                       fontSize: _getResponsiveFontSize(context, 11),
-                                     ),
-                                   ),
-                                 ),
-                                 SizedBox(
+                            child: SizedBox(
+                            width: _getTableWidth(context),
+                            child: Row(
+                              children: [
+                                SizedBox(
+                                  width: 50,
+                                  child: Text(
+                                    'No',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: _getResponsiveFontSize(context, 11),
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(
                                    width: 200,
                                    child: Text(
                                      'Study',
@@ -535,7 +535,7 @@ child: SizedBox(
                                ],
                              ),
                                   ),
-                                ),
+                        ),
                                 SizedBox(
                                   width: 100,
                                   child: Text(
@@ -576,9 +576,8 @@ child: SizedBox(
                                     ),
                                   ),
                                 ),
-                              ],
+                      ],
                             ),
-                          ),
                         ),
 
                         // Table Content
@@ -750,12 +749,8 @@ child: SizedBox(
                       ],
                     ),
                   ),
-                  const SizedBox(height: 40),
-                ],
-              ),
-            ),
           ),
-        ),
+              ),
       ),
     );
   }
