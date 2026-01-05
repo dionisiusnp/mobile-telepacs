@@ -226,10 +226,11 @@ class _SeriesScreenState extends State<SeriesScreen> {
                   fontWeight: FontWeight.w600,
                   fontSize: 10,
                 ),
-              ),
-            ),
-          ],
-        ),
+                                 ),
+                          ),
+                        ),
+                      ],
+                    ),
       ),
     );
   }
@@ -424,10 +425,11 @@ class _SeriesScreenState extends State<SeriesScreen> {
                                       vertical: 12,
                                     ),
                                   ),
-                                ),
-                              ),
-                            ],
+                                 ),
                           ),
+                        ),
+                      ],
+                    ),
                         ],
                       ),
                     ),
@@ -455,66 +457,72 @@ class _SeriesScreenState extends State<SeriesScreen> {
                               topRight: Radius.circular(16),
                             ),
                           ),
-                          child: const Row(
-                            children: [
-                              Expanded(
-                                flex: 2,
-                                child: Text(
-                                  'No',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 11,
+                          child: SizedBox(
+                            width: 420,
+                            child: const Row(
+                              children: [
+                                SizedBox(
+                                  width: 40,
+                                  child: Text(
+                                    'No',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 11,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              Expanded(
-                                flex: 3,
-                                child: Text(
-                                  'Study',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 11,
+                                SizedBox(
+                                  width: 100,
+                                  child: Text(
+                                    'Study',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 11,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              Expanded(
-                                flex: 3,
-                                child: Text(
-                                  'Series',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 11,
+                                SizedBox(
+                                  width: 120,
+                                  child: Text(
+                                    'Series',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 11,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              Expanded(
-                                flex: 2,
-                                child: Text(
-                                  'Modality',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 11,
+                                SizedBox(
+                                  width: 80,
+                                  child: Text(
+                                    'Modality',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 11,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              Expanded(
-                                flex: 2,
-                                child: Text(
-                                  'Status',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 11,
+                                SizedBox(
+                                  width: 80,
+                                  child: Text(
+                                    'Status',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 11,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
 
-                        // Table Content
-                        Container(
-                          height: 400,
-                          child: _isLoading
+                         // Table Content
+                         SingleChildScrollView(
+                           scrollDirection: Axis.horizontal,
+                           child: Container(
+                             height: 400,
+                             width: 420,
+                             child: _isLoading
                               ? Center(child: CircularProgressIndicator())
                               : _errorMessage != null
                               ? Center(

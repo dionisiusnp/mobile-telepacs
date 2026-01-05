@@ -191,9 +191,10 @@ class _StudiesScreenState extends State<StudiesScreen> {
                       Navigator.of(context).pop();
                     },
                     child: Text('Active'),
-                  ),
-                ],
-              ),
+                         ),
+                        ],
+                      ),
+                    ),
             ],
           ),
           actions: [
@@ -414,118 +415,74 @@ class _StudiesScreenState extends State<StudiesScreen> {
                                       style: OutlinedButton.styleFrom(
                                         padding: EdgeInsets.symmetric(
                                           vertical: 12,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                                ),
                               ),
-                              const SizedBox(height: 12),
+                            ),
+                          ),
 
-                              // Filter and Reset Buttons
-                              Row(
+                           // Table Header
+                          Container(
+                            padding: EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: colorScheme.primaryContainer.withOpacity(
+                                0.3,
+                              ),
+                              borderRadius: BorderRadius.only(
+                                topLeft: Radius.circular(16),
+                                topRight: Radius.circular(16),
+                              ),
+                            ),
+                            child: SizedBox(
+                              width: 500,
+                              child: Row(
                                 children: [
-                                  Expanded(
-                                    child: ElevatedButton.icon(
-                                      onPressed: _showFilterDialog,
-                                      icon: Icon(Icons.filter_list, size: 16),
-                                      label: Text('Filter'),
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: colorScheme.primary,
-                                        foregroundColor: colorScheme.onPrimary,
-                                        padding: EdgeInsets.symmetric(
-                                          vertical: 12,
-                                        ),
-                                      ),
+                                  Container(
+                                    width: 50,
+                                    child: Text(
+                                      'No',
+                                      style: TextStyle(fontWeight: FontWeight.bold),
                                     ),
                                   ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: OutlinedButton.icon(
-                                      onPressed: _resetFilters,
-                                      icon: Icon(Icons.refresh, size: 16),
-                                      label: Text('Reset'),
-                                      style: OutlinedButton.styleFrom(
-                                        padding: EdgeInsets.symmetric(
-                                          vertical: 12,
-                                        ),
-                                      ),
+                                  Container(
+                                    width: 120,
+                                    child: Text(
+                                      'Patient',
+                                      style: TextStyle(fontWeight: FontWeight.bold),
+                                    ),
+                                  ),
+                                  Container(
+                                    width: 150,
+                                    child: Text(
+                                      'Study',
+                                      style: TextStyle(fontWeight: FontWeight.bold),
+                                    ),
+                                  ),
+                                  Container(
+                                    width: 80,
+                                    child: Text(
+                                      'Modality',
+                                      style: TextStyle(fontWeight: FontWeight.bold),
+                                    ),
+                                  ),
+                                  Container(
+                                    width: 100,
+                                    child: Text(
+                                      'Date',
+                                      style: TextStyle(fontWeight: FontWeight.bold),
                                     ),
                                   ),
                                 ],
                               ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-
-                  // Studies Table
-                  Card(
-                    elevation: 4,
-                    shadowColor: colorScheme.shadow.withOpacity(0.1),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Column(
-                      children: [
-                        // Table Header
-                        Container(
-                          padding: EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: colorScheme.primaryContainer.withOpacity(
-                              0.3,
-                            ),
-                            borderRadius: BorderRadius.only(
-                              topLeft: Radius.circular(16),
-                              topRight: Radius.circular(16),
                             ),
                           ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                flex: 1,
-                                child: Text(
-                                  'No',
-                                  style: TextStyle(fontWeight: FontWeight.bold),
-                                ),
-                              ),
-                              Expanded(
-                                flex: 3,
-                                child: Text(
-                                  'Patient',
-                                  style: TextStyle(fontWeight: FontWeight.bold),
-                                ),
-                              ),
-                              Expanded(
-                                flex: 3,
-                                child: Text(
-                                  'Study',
-                                  style: TextStyle(fontWeight: FontWeight.bold),
-                                ),
-                              ),
-                              Expanded(
-                                flex: 2,
-                                child: Text(
-                                  'Modality',
-                                  style: TextStyle(fontWeight: FontWeight.bold),
-                                ),
-                              ),
-                              Expanded(
-                                flex: 2,
-                                child: Text(
-                                  'Date',
-                                  style: TextStyle(fontWeight: FontWeight.bold),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
 
-                        // Table Content
-                        Container(
+                          // Table Content
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Container(
+                              height: 300,
+                              width: 500,
+                              child: _isLoading
                           height: 300,
                           child: _isLoading
                               ? Center(child: CircularProgressIndicator())
@@ -604,12 +561,48 @@ class _StudiesScreenState extends State<StudiesScreen> {
                                             ),
                                           ),
                                         ),
-                                        child: Row(
-                                          children: [
-                                            Expanded(
-                                              flex: 1,
-                                              child: Text('${index + 1}'),
-                                            ),
+                          child: SizedBox(
+                            width: 500,
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 50,
+                                  child: Text(
+                                    'No',
+                                    style: TextStyle(fontWeight: FontWeight.bold),
+                                  ),
+                                ),
+                                Container(
+                                  width: 120,
+                                  child: Text(
+                                    'Patient',
+                                    style: TextStyle(fontWeight: FontWeight.bold),
+                                  ),
+                                ),
+                                Container(
+                                  width: 150,
+                                  child: Text(
+                                    'Study',
+                                    style: TextStyle(fontWeight: FontWeight.bold),
+                                  ),
+                                ),
+                                Container(
+                                  width: 80,
+                                  child: Text(
+                                    'Modality',
+                                    style: TextStyle(fontWeight: FontWeight.bold),
+                                  ),
+                                ),
+                                Container(
+                                  width: 100,
+                                  child: Text(
+                                    'Date',
+                                    style: TextStyle(fontWeight: FontWeight.bold),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                                             Expanded(
                                               flex: 3,
                                               child: Text(
@@ -619,11 +612,83 @@ class _StudiesScreenState extends State<StudiesScreen> {
                                             ),
                                             Expanded(
                                               flex: 3,
-                                              child: Row(
-                                                children: [
-                                                  _buildStudyIcon(
-                                                    study.modality,
-                                                  ),
+                                         child: Row(
+                                           children: [
+                                             Container(
+                                               width: 50,
+                                               child: Text('${index + 1}'),
+                                             ),
+                                             Container(
+                                               width: 120,
+                                               child: Text(
+                                                 study.patient?.nameDicom ??
+                                                     'N/A',
+                                                 overflow: TextOverflow.ellipsis,
+                                                 maxLines: 1,
+                                               ),
+                                             ),
+                                             Container(
+                                               width: 150,
+                                               child: Row(
+                                                 children: [
+                                                   _buildStudyIcon(
+                                                     study.modality,
+                                                   ),
+                                                   SizedBox(width: 6),
+                                                   Expanded(
+                                                     child: Text(
+                                                       study.studyDescription ??
+                                                           'N/A',
+                                                       overflow:
+                                                           TextOverflow.ellipsis,
+                                                       maxLines: 1,
+                                                       style: TextStyle(
+                                                         fontWeight:
+                                                             FontWeight.w500,
+                                                         fontSize: 12,
+                                                       ),
+                                                     ),
+                                                   ),
+                                                 ],
+                                               ),
+                                             ),
+                                             Container(
+                                               width: 80,
+                                               child: Text(
+                                                 study.modality ?? 'N/A',
+                                                 overflow: TextOverflow.ellipsis,
+                                                 maxLines: 1,
+                                                 style: TextStyle(fontSize: 12),
+                                               ),
+                                             ),
+                                             Container(
+                                               width: 100,
+                                               child: Text(
+                                                 study.studyDate != null
+                                                     ? DateFormat(
+                                                         'dd/MM/yyyy',
+                                                       ).format(
+                                                         DateTime.parse(
+                                                           study.studyDate!,
+                                                         ),
+                                                       )
+                                                     : 'N/A',
+                                                 overflow: TextOverflow.ellipsis,
+                                                 maxLines: 1,
+                                                 style: TextStyle(fontSize: 12),
+                                               ),
+                                             ),
+                                             Container(
+                                               width: 50,
+                                               alignment: Alignment.center,
+                                               child: Icon(
+                                                 Icons.chevron_right,
+                                                 color: colorScheme.primary,
+                                                 size: 20,
+                                               ),
+                                             ),
+                                           ],
+                                         ),
                                                   SizedBox(width: 6),
                                                   Expanded(
                                                     child: Text(
@@ -677,9 +742,11 @@ class _StudiesScreenState extends State<StudiesScreen> {
                                 ),
                         ),
                       ],
-                    ),
-                  ),
-                  const SizedBox(height: 40),
+                                 ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 40),
                 ],
               ),
             ),
