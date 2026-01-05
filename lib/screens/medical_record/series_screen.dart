@@ -23,6 +23,19 @@ class _SeriesScreenState extends State<SeriesScreen> {
   List<SeriesModel> _allSeries = [];
   List<SeriesModel> _filteredSeries = [];
 
+  // Enhanced responsive utility function for Series table width
+  double _getTableWidth(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    if (screenWidth < 360) return 750.0; // Small mobile
+    if (screenWidth < 480) return 850.0; // Standard mobile
+    if (screenWidth < 768) return 950.0; // Tablet
+    return 1050.0; // Desktop
+  }
+
+  double _getResponsiveFontSize(BuildContext context, double baseSize) {
+    return MediaQuery.of(context).size.width < 480 ? baseSize - 1 : baseSize;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -226,11 +239,10 @@ class _SeriesScreenState extends State<SeriesScreen> {
                   fontWeight: FontWeight.w600,
                   fontSize: 10,
                 ),
-                                 ),
-                          ),
-                        
-                      ],
-                    ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -425,10 +437,10 @@ class _SeriesScreenState extends State<SeriesScreen> {
                                       vertical: 12,
                                     ),
                                   ),
-                                 ),
+                                ),
+                              ),
+                            ],
                           ),
-                      ],
-                    ),
                         ],
                       ),
                     ),
@@ -456,18 +468,72 @@ class _SeriesScreenState extends State<SeriesScreen> {
                               topRight: Radius.circular(16),
                             ),
                           ),
-                          child: SizedBox(
-                            width: 420,
-                            child: const Row(
-                              children: [
-                                SizedBox(
-                                  width: 40,
-                                  child: Text(
-                                    'No',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 11,
-                                    ),
+child: SizedBox(
+                             width: _getTableWidth(context),
+                             child: Row(
+                               children: [
+                                 SizedBox(
+                                   width: 50,
+                                   child: Text(
+                                     'No',
+                                     style: TextStyle(
+                                       fontWeight: FontWeight.bold,
+                                       fontSize: _getResponsiveFontSize(context, 11),
+                                     ),
+                                   ),
+                                 ),
+                                 SizedBox(
+                                   width: 200,
+                                   child: Text(
+                                     'Study',
+                                     style: TextStyle(
+                                       fontWeight: FontWeight.bold,
+                                       fontSize: _getResponsiveFontSize(context, 11),
+                                     ),
+                                   ),
+                                 ),
+                                 SizedBox(
+                                   width: 220,
+                                   child: Text(
+                                     'Series',
+                                     style: TextStyle(
+                                       fontWeight: FontWeight.bold,
+                                       fontSize: _getResponsiveFontSize(context, 11),
+                                     ),
+                                   ),
+                                 ),
+                                 SizedBox(
+                                   width: 80,
+                                   child: Text(
+                                     'Modality',
+                                     style: TextStyle(
+                                       fontWeight: FontWeight.bold,
+                                       fontSize: _getResponsiveFontSize(context, 11),
+                                     ),
+                                   ),
+                                 ),
+                                 SizedBox(
+                                   width: 100,
+                                   child: Text(
+                                     'Status',
+                                     style: TextStyle(
+                                       fontWeight: FontWeight.bold,
+                                       fontSize: _getResponsiveFontSize(context, 11),
+                                     ),
+                                   ),
+                                 ),
+                                 SizedBox(
+                                   width: 60,
+                                   child: Text(
+                                     'Actions',
+                                     style: TextStyle(
+                                       fontWeight: FontWeight.bold,
+                                       fontSize: _getResponsiveFontSize(context, 11),
+                                     ),
+                                   ),
+                                 ),
+                               ],
+                             ),
                                   ),
                                 ),
                                 SizedBox(
@@ -515,168 +581,172 @@ class _SeriesScreenState extends State<SeriesScreen> {
                           ),
                         ),
 
-                         // Table Content
-                         SingleChildScrollView(
-                           scrollDirection: Axis.horizontal,
-                           child: Container(
-                             height: 400,
-                             width: 420,
-                             child: _isLoading
-                              ? Center(child: CircularProgressIndicator())
-                              : _errorMessage != null
-                              ? Center(
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.error,
-                                        size: 48,
-                                        color: colorScheme.error,
-                                      ),
-                                      SizedBox(height: 8),
-                                      Text(
-                                        _errorMessage!,
-                                        style: TextStyle(
+                        // Table Content
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Container(
+                            height: 400,
+                            width: _getTableWidth(context),
+                            child: _isLoading
+                                ? Center(child: CircularProgressIndicator())
+                                : _errorMessage != null
+                                ? Center(
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.error,
+                                          size: 48,
                                           color: colorScheme.error,
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                )
-                              : _filteredSeries.isEmpty
-                              ? Center(
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.search_off,
-                                        size: 48,
-                                        color: colorScheme.onSurface.withValues(
-                                          alpha: 0.5,
+                                        SizedBox(height: 8),
+                                        Text(
+                                          _errorMessage!,
+                                          style: TextStyle(
+                                            color: colorScheme.error,
+                                          ),
                                         ),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      Text(
-                                        'Tidak ada data series ditemukan',
-                                        style: TextStyle(
+                                      ],
+                                    ),
+                                  )
+                                : _filteredSeries.isEmpty
+                                ? Center(
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.search_off,
+                                          size: 48,
                                           color: colorScheme.onSurface
-                                              .withValues(alpha: 0.7),
-                                          fontSize: 14,
+                                              .withValues(alpha: 0.5),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                )
-                              : ListView.builder(
-                                  itemCount: _filteredSeries.length,
-                                  itemBuilder: (context, index) {
-                                    final series = _filteredSeries[index];
-                                    return InkWell(
-                                      onTap: () {
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (_) =>
-                                                MedicalRecordsNavigator(
-                                                  initialTab: 2,
-                                                  seriesId: series.id,
-                                                ),
-                                          ),
-                                        );
-                                      },
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 16,
-                                          vertical: 12,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          border: Border(
-                                            bottom: BorderSide(
-                                              color: colorScheme.outline
-                                                  .withValues(alpha: 0.2),
-                                            ),
+                                        const SizedBox(height: 8),
+                                        Text(
+                                          'Tidak ada data series ditemukan',
+                                          style: TextStyle(
+                                            color: colorScheme.onSurface
+                                                .withValues(alpha: 0.7),
+                                            fontSize: 14,
                                           ),
                                         ),
-                                        child: Row(
-                                          children: [
-                                            Expanded(
-                                              flex: 2,
-                                              child: Text(
-                                                '${index + 1}',
-                                                style: const TextStyle(
-                                                  fontSize: 12,
-                                                ),
-                                              ),
-                                            ),
-                                            Expanded(
-                                              flex: 3,
-                                              child: Text(
-                                                series
-                                                        .study
-                                                        ?.studyDescription ??
-                                                    'N/A',
-                                                overflow: TextOverflow.ellipsis,
-                                                maxLines: 1,
-                                                style: const TextStyle(
-                                                  fontSize: 12,
-                                                ),
-                                              ),
-                                            ),
-                                            Expanded(
-                                              flex: 3,
-                                              child: Text(
-                                                series.seriesDescription ??
-                                                    'N/A',
-                                                overflow: TextOverflow.ellipsis,
-                                                maxLines: 1,
-                                                style: const TextStyle(
-                                                  fontSize: 12,
-                                                ),
-                                              ),
-                                            ),
-                                            Expanded(
-                                              flex: 2,
-                                              child: Row(
-                                                children: [
-                                                  _buildModalityIcon(
-                                                    series.modality,
+                                      ],
+                                    ),
+                                  )
+                                : ListView.builder(
+                                    itemCount: _filteredSeries.length,
+                                    itemBuilder: (context, index) {
+                                      final series = _filteredSeries[index];
+                                      return InkWell(
+                                        onTap: () {
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (_) =>
+                                                  MedicalRecordsNavigator(
+                                                    initialTab: 2,
+                                                    seriesId: series.id,
                                                   ),
-                                                  SizedBox(width: 6),
-                                                  Expanded(
-                                                    child: Text(
-                                                      series.modality ?? 'N/A',
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                      maxLines: 1,
-                                                      style: const TextStyle(
-                                                        fontWeight:
-                                                            FontWeight.w500,
-                                                        fontSize: 12,
+                                            ),
+                                          );
+                                        },
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 16,
+                                            vertical: 12,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            border: Border(
+                                              bottom: BorderSide(
+                                                color: colorScheme.outline
+                                                    .withValues(alpha: 0.2),
+                                              ),
+                                            ),
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              Expanded(
+                                                flex: 2,
+                                                child: Text(
+                                                  '${index + 1}',
+                                                  style: const TextStyle(
+                                                    fontSize: 12,
+                                                  ),
+                                                ),
+                                              ),
+                                              Expanded(
+                                                flex: 3,
+                                                child: Text(
+                                                  series
+                                                          .study
+                                                          ?.studyDescription ??
+                                                      'N/A',
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  maxLines: 1,
+                                                  style: const TextStyle(
+                                                    fontSize: 12,
+                                                  ),
+                                                ),
+                                              ),
+                                              Expanded(
+                                                flex: 3,
+                                                child: Text(
+                                                  series.seriesDescription ??
+                                                      'N/A',
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  maxLines: 1,
+                                                  style: const TextStyle(
+                                                    fontSize: 12,
+                                                  ),
+                                                ),
+                                              ),
+                                              Expanded(
+                                                flex: 2,
+                                                child: Row(
+                                                  children: [
+                                                    _buildModalityIcon(
+                                                      series.modality,
+                                                    ),
+                                                    SizedBox(width: 6),
+                                                    Expanded(
+                                                      child: Text(
+                                                        series.modality ??
+                                                            'N/A',
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
+                                                        maxLines: 1,
+                                                        style: const TextStyle(
+                                                          fontWeight:
+                                                              FontWeight.w500,
+                                                          fontSize: 12,
+                                                        ),
                                                       ),
                                                     ),
-                                                  ),
-                                                ],
+                                                  ],
+                                                ),
                                               ),
-                                            ),
-                                            Expanded(
-                                              flex: 2,
-                                              child: _buildStatusBadge(
-                                                series.isMultiframe,
+                                              Expanded(
+                                                flex: 2,
+                                                child: _buildStatusBadge(
+                                                  series.isMultiframe,
+                                                ),
                                               ),
-                                            ),
-                                            Icon(
-                                              Icons.chevron_right,
-                                              color: colorScheme.primary,
-                                              size: 20,
-                                            ),
-                                          ],
+                                              Icon(
+                                                Icons.chevron_right,
+                                                color: colorScheme.primary,
+                                                size: 20,
+                                              ),
+                                            ],
+                                          ),
                                         ),
-                                      ),
-                                    );
-                                  },
-                                ),
+                                      );
+                                    },
+                                  ),
+                          ),
                         ),
-                         ),
                       ],
                     ),
                   ),
