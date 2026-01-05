@@ -22,6 +22,19 @@ class _StudiesScreenState extends State<StudiesScreen> {
   List<StudyModel> _allStudies = [];
   List<StudyModel> _filteredStudies = [];
 
+  // Enhanced responsive utility function for Studies table width
+  double _getTableWidth(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    if (screenWidth < 360) return 700.0; // Small mobile
+    if (screenWidth < 480) return 800.0; // Standard mobile
+    if (screenWidth < 768) return 900.0; // Tablet
+    return 1000.0; // Desktop
+  }
+
+  double _getResponsiveFontSize(BuildContext context, double baseSize) {
+    return MediaQuery.of(context).size.width < 480 ? baseSize - 1 : baseSize;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -436,7 +449,7 @@ class _StudiesScreenState extends State<StudiesScreen> {
                               ),
                             ),
                             child: SizedBox(
-                              width: 500,
+                              width: _getTableWidth(context),
                               child: Row(
                                 children: [
                                   Container(
@@ -445,24 +458,36 @@ class _StudiesScreenState extends State<StudiesScreen> {
                                       'No',
                                       style: TextStyle(
                                         fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                  Container(
-                                    width: 120,
-                                    child: Text(
-                                      'Patient',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.bold,
+                                        fontSize: _getResponsiveFontSize(
+                                          context,
+                                          11,
+                                        ),
                                       ),
                                     ),
                                   ),
                                   Container(
                                     width: 150,
                                     child: Text(
+                                      'Patient',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: _getResponsiveFontSize(
+                                          context,
+                                          11,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  Container(
+                                    width: 200,
+                                    child: Text(
                                       'Study',
                                       style: TextStyle(
                                         fontWeight: FontWeight.bold,
+                                        fontSize: _getResponsiveFontSize(
+                                          context,
+                                          11,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -472,15 +497,23 @@ class _StudiesScreenState extends State<StudiesScreen> {
                                       'Modality',
                                       style: TextStyle(
                                         fontWeight: FontWeight.bold,
+                                        fontSize: _getResponsiveFontSize(
+                                          context,
+                                          11,
+                                        ),
                                       ),
                                     ),
                                   ),
                                   Container(
-                                    width: 100,
+                                    width: 120,
                                     child: Text(
                                       'Date',
                                       style: TextStyle(
                                         fontWeight: FontWeight.bold,
+                                        fontSize: _getResponsiveFontSize(
+                                          context,
+                                          11,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -494,7 +527,7 @@ class _StudiesScreenState extends State<StudiesScreen> {
                             scrollDirection: Axis.horizontal,
                             child: Container(
                               height: 300,
-                              width: 500,
+                              width: _getTableWidth(context),
                               child: _isLoading
                                   ? Center(child: CircularProgressIndicator())
                                   : _errorMessage != null
@@ -575,7 +608,7 @@ class _StudiesScreenState extends State<StudiesScreen> {
                                               ),
                                             ),
                                             child: SizedBox(
-                                              width: 500,
+                                              width: _getTableWidth(context),
                                               child: Row(
                                                 children: [
                                                   Container(
@@ -583,7 +616,7 @@ class _StudiesScreenState extends State<StudiesScreen> {
                                                     child: Text('${index + 1}'),
                                                   ),
                                                   Container(
-                                                    width: 120,
+                                                    width: 150,
                                                     child: Text(
                                                       study
                                                               .patient
@@ -591,11 +624,18 @@ class _StudiesScreenState extends State<StudiesScreen> {
                                                           'N/A',
                                                       overflow:
                                                           TextOverflow.ellipsis,
-                                                      maxLines: 1,
+                                                      maxLines: 2,
+                                                      style: TextStyle(
+                                                        fontSize:
+                                                            _getResponsiveFontSize(
+                                                              context,
+                                                              12,
+                                                            ),
+                                                      ),
                                                     ),
                                                   ),
                                                   Container(
-                                                    width: 150,
+                                                    width: 200,
                                                     child: Row(
                                                       children: [
                                                         _buildStudyIcon(
@@ -609,12 +649,16 @@ class _StudiesScreenState extends State<StudiesScreen> {
                                                             overflow:
                                                                 TextOverflow
                                                                     .ellipsis,
-                                                            maxLines: 1,
+                                                            maxLines: 2,
                                                             style: TextStyle(
                                                               fontWeight:
                                                                   FontWeight
                                                                       .w500,
-                                                              fontSize: 12,
+                                                              fontSize:
+                                                                  _getResponsiveFontSize(
+                                                                    context,
+                                                                    12,
+                                                                  ),
                                                             ),
                                                           ),
                                                         ),
@@ -629,12 +673,16 @@ class _StudiesScreenState extends State<StudiesScreen> {
                                                           TextOverflow.ellipsis,
                                                       maxLines: 1,
                                                       style: TextStyle(
-                                                        fontSize: 12,
+                                                        fontSize:
+                                                            _getResponsiveFontSize(
+                                                              context,
+                                                              12,
+                                                            ),
                                                       ),
                                                     ),
                                                   ),
                                                   Container(
-                                                    width: 100,
+                                                    width: 120,
                                                     child: Text(
                                                       study.studyDate != null
                                                           ? DateFormat(
@@ -650,18 +698,44 @@ class _StudiesScreenState extends State<StudiesScreen> {
                                                           TextOverflow.ellipsis,
                                                       maxLines: 1,
                                                       style: TextStyle(
-                                                        fontSize: 12,
+                                                        fontSize:
+                                                            _getResponsiveFontSize(
+                                                              context,
+                                                              12,
+                                                            ),
                                                       ),
                                                     ),
                                                   ),
                                                   Container(
                                                     width: 50,
                                                     alignment: Alignment.center,
-                                                    child: Icon(
-                                                      Icons.chevron_right,
-                                                      color:
-                                                          colorScheme.primary,
-                                                      size: 20,
+                                                    child: IconButton(
+                                                      onPressed: () {
+                                                        Navigator.push(
+                                                          context,
+                                                          MaterialPageRoute(
+                                                            builder: (_) =>
+                                                                MedicalRecordsNavigator(
+                                                                  initialTab: 1,
+                                                                  studyId:
+                                                                      study.id,
+                                                                ),
+                                                          ),
+                                                        );
+                                                      },
+                                                      icon: Icon(
+                                                        Icons.chevron_right,
+                                                        color:
+                                                            colorScheme.primary,
+                                                        size: 20,
+                                                      ),
+                                                      iconSize: 20,
+                                                      padding: EdgeInsets.zero,
+                                                      constraints:
+                                                          BoxConstraints(
+                                                            minWidth: 40,
+                                                            minHeight: 40,
+                                                          ),
                                                     ),
                                                   ),
                                                 ],
